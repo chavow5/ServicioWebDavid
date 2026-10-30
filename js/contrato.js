@@ -59,8 +59,79 @@ const DEFAULT_CONTRACT = {
   status: 'Vigente'
 };
 
-// Quick Presets
+// Quick Presets matching David Ramirez's Services Catalog
 const CONTRACT_PRESETS = {
+  'landing-page': {
+    projectUrl: 'Landing Page Comercial • https://davidramirezweb.vercel.app/',
+    monthlyFee: 35000,
+    currency: '$',
+    payDay: 10,
+    priceNoticeDays: 15,
+    graceDays: 10,
+    cancelDays: 30,
+    buyoutMonths: 3
+  },
+  'catalogo-digital': {
+    projectUrl: 'Catálogo Digital Web Interactivo • https://davidramirezweb.vercel.app/',
+    monthlyFee: 45000,
+    currency: '$',
+    payDay: 10,
+    priceNoticeDays: 15,
+    graceDays: 10,
+    cancelDays: 30,
+    buyoutMonths: 3
+  },
+  'ecommerce-whatsapp': {
+    projectUrl: 'Ecommerce con Pedidos por WhatsApp • https://davidramirezweb.vercel.app/',
+    monthlyFee: 50000,
+    currency: '$',
+    payDay: 10,
+    priceNoticeDays: 15,
+    graceDays: 10,
+    cancelDays: 30,
+    buyoutMonths: 3
+  },
+  'ecommerce-tiendanube': {
+    projectUrl: 'Tienda Nube Administrada • Mantenimiento y Soporte',
+    monthlyFee: 40000,
+    currency: '$',
+    payDay: 10,
+    priceNoticeDays: 15,
+    graceDays: 10,
+    cancelDays: 30,
+    buyoutMonths: 3
+  },
+  'software-personalizado': {
+    projectUrl: 'Software Personalizado / Aplicación Web • https://davidramirezweb.vercel.app/',
+    monthlyFee: 75000,
+    currency: '$',
+    payDay: 10,
+    priceNoticeDays: 15,
+    graceDays: 10,
+    cancelDays: 30,
+    buyoutMonths: 3
+  },
+  'excel-formulas': {
+    projectUrl: 'Planilla Excel Personalizada con Fórmulas y Automatización',
+    monthlyFee: 40000,
+    currency: '$',
+    payDay: 10,
+    priceNoticeDays: 15,
+    graceDays: 10,
+    cancelDays: 30,
+    buyoutMonths: 1
+  },
+  'hosting-ssl': {
+    projectUrl: 'Hosting Cloud Administrado y Certificado SSL Oficial (20 USD)',
+    monthlyFee: 20,
+    currency: 'USD $',
+    payDay: 5,
+    priceNoticeDays: 15,
+    graceDays: 7,
+    cancelDays: 15,
+    buyoutMonths: 1
+  },
+  // Legacy aliases
   'mantenimiento': {
     projectUrl: 'Sitio Web Comercial • Desarrollo y Mantenimiento Web',
     monthlyFee: 45000,
@@ -92,14 +163,14 @@ const CONTRACT_PRESETS = {
     buyoutMonths: 3
   },
   'hosting': {
-    projectUrl: 'Alojamiento Cloud Administrado y Certificado SSL',
-    monthlyFee: 30000,
-    currency: '$',
-    payDay: 10,
+    projectUrl: 'Hosting Cloud Administrado y Certificado SSL (20 USD)',
+    monthlyFee: 20,
+    currency: 'USD $',
+    payDay: 5,
     priceNoticeDays: 15,
-    graceDays: 10,
+    graceDays: 7,
     cancelDays: 15,
-    buyoutMonths: 2
+    buyoutMonths: 1
   }
 };
 
@@ -115,6 +186,14 @@ document.addEventListener('DOMContentLoaded', () => {
   loadSavedIssuer();
   loadSavedContract();
   setupEventListeners();
+
+  // URL param preloading from servicios.html
+  const urlParams = new URLSearchParams(window.location.search);
+  const sParam = urlParams.get('service');
+  if (sParam && CONTRACT_PRESETS[sParam]) {
+    applyContractPreset(sParam);
+  }
+
   renderContract();
   updateHistoryBadge();
   switchMobileTab('editor');
@@ -727,37 +806,40 @@ function setupEventListeners() {
   }
 
   // Presets
+  window.applyContractPreset = function(presetKey) {
+    const preset = CONTRACT_PRESETS[presetKey];
+    if (!preset) return;
+
+    contractState.projectUrl = preset.projectUrl;
+    contractState.monthlyFee = preset.monthlyFee;
+    contractState.currency = preset.currency;
+    contractState.payDay = preset.payDay;
+    contractState.priceNoticeDays = preset.priceNoticeDays;
+    contractState.graceDays = preset.graceDays;
+    contractState.cancelDays = preset.cancelDays;
+    contractState.buyoutMonths = preset.buyoutMonths;
+
+    const setVal = (id, val) => {
+      const el = document.getElementById(id);
+      if (el) el.value = val;
+    };
+
+    setVal('input-project-url', preset.projectUrl);
+    setVal('input-monthly-fee', preset.monthlyFee);
+    setVal('select-contract-currency', preset.currency);
+    setVal('input-pay-day', preset.payDay);
+    setVal('input-price-notice-days', preset.priceNoticeDays);
+    setVal('input-grace-days', preset.graceDays);
+    setVal('input-cancel-days', preset.cancelDays);
+    setVal('input-buyout-months', preset.buyoutMonths);
+
+    renderContract();
+    showToast('Plantilla aplicada al contrato', 'success');
+  };
+
   document.querySelectorAll('.btn-preset-contract').forEach(btn => {
     btn.addEventListener('click', () => {
-      const presetKey = btn.dataset.preset;
-      const preset = CONTRACT_PRESETS[presetKey];
-      if (!preset) return;
-
-      contractState.projectUrl = preset.projectUrl;
-      contractState.monthlyFee = preset.monthlyFee;
-      contractState.currency = preset.currency;
-      contractState.payDay = preset.payDay;
-      contractState.priceNoticeDays = preset.priceNoticeDays;
-      contractState.graceDays = preset.graceDays;
-      contractState.cancelDays = preset.cancelDays;
-      contractState.buyoutMonths = preset.buyoutMonths;
-
-      const setVal = (id, val) => {
-        const el = document.getElementById(id);
-        if (el) el.value = val;
-      };
-
-      setVal('input-project-url', preset.projectUrl);
-      setVal('input-monthly-fee', preset.monthlyFee);
-      setVal('select-contract-currency', preset.currency);
-      setVal('input-pay-day', preset.payDay);
-      setVal('input-price-notice-days', preset.priceNoticeDays);
-      setVal('input-grace-days', preset.graceDays);
-      setVal('input-cancel-days', preset.cancelDays);
-      setVal('input-buyout-months', preset.buyoutMonths);
-
-      renderContract();
-      showToast('Plantilla aplicada al contrato', 'success');
+      applyContractPreset(btn.dataset.preset);
     });
   });
 

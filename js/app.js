@@ -28,7 +28,7 @@ const DEFAULT_ISSUER = {
   invertLogo: true
 };
 
-// Default Quote Template matching reference
+// Default Quote Template matching David's core business model (Setup + Abono Mensual)
 const DEFAULT_QUOTE = {
   id: 'quote_' + Date.now(),
   number: '00005-00001601',
@@ -43,13 +43,20 @@ const DEFAULT_QUOTE = {
     address: '',
     city: ''
   },
-  notes: 'Desarrollo de sitio web responsive y optimización general para comercio.',
+  notes: 'Modalidad: Subida de proyecto (pago inicial) + Abono mensual recurrente. El abono incluye hosting cloud de alta velocidad, certificado SSL (20 USD) y soporte técnico continuo.',
   items: [
     {
       id: 1,
-      description: 'MDO - DESARROLLO DE SITIO WEB RESPONSIVE (REACT + TAILWIND CSS) Y DEPLOY',
+      description: 'Subida de Proyecto: Catálogo Digital / E-commerce con Pedidos por WhatsApp (Diseño, maquetación y carga inicial)',
       quantity: 1,
-      unitPrice: 207332,
+      unitPrice: 150000,
+      discount: 0
+    },
+    {
+      id: 2,
+      description: 'Abono Mensual: Mantenimiento Web, Hosting Cloud y Certificado de Seguridad SSL Oficial',
+      quantity: 1,
+      unitPrice: 50000,
       discount: 0
     }
   ],
@@ -71,6 +78,15 @@ document.addEventListener('DOMContentLoaded', () => {
   loadSavedIssuer();
   loadSavedDraft();
   setupEventListeners();
+
+  // Check URL params for service preloading from servicios.html
+  const urlParams = new URLSearchParams(window.location.search);
+  const sParam = urlParams.get('service');
+  const mParam = urlParams.get('mode') || 'monthly';
+  if (sParam) {
+    applyServiceToQuote(sParam, mParam);
+  }
+
   renderAll();
   updateHistoryBadge();
   switchMobileTab('editor');
@@ -119,6 +135,10 @@ function loadSavedDraft() {
       quoteState = { ...DEFAULT_QUOTE, ...JSON.parse(saved) };
       if (quoteState.client?.name === 'Castillo, Daniel') {
         quoteState.client = { name: '', phone: '', email: '', address: '', city: '' };
+      }
+      if (quoteState.items?.some(i => i.unitPrice === 207332 || i.description?.includes('MDO - DESARROLLO'))) {
+        quoteState.items = [...DEFAULT_QUOTE.items];
+        quoteState.notes = DEFAULT_QUOTE.notes;
       }
     } catch (e) {
       console.error('Error loading draft:', e);
@@ -676,7 +696,26 @@ function setupEventListeners() {
     });
   }
 
-  // Item Presets
+  // Service Pack Templates (David Ramirez Core Business Model)
+  let currentQuoteMode = 'monthly';
+  document.querySelectorAll('.btn-quote-mode').forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentQuoteMode = btn.dataset.mode || 'monthly';
+      document.querySelectorAll('.btn-quote-mode').forEach(b => {
+        b.className = 'btn-quote-mode px-2 py-0.5 rounded text-[10px] font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-100';
+      });
+      btn.className = 'btn-quote-mode px-2 py-0.5 rounded text-[10px] font-bold bg-sky-600 text-white shadow-xs';
+    });
+  });
+
+  document.querySelectorAll('.btn-load-service-pack').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const sId = btn.dataset.service;
+      applyServiceToQuote(sId, currentQuoteMode);
+    });
+  });
+
+  // Legacy item Presets
   document.querySelectorAll('.btn-preset-item').forEach(btn => {
     btn.addEventListener('click', () => {
       const desc = btn.dataset.desc;
@@ -693,6 +732,87 @@ function setupEventListeners() {
       showToast(`Ítem "${desc}" agregado`, 'info');
     });
   });
+
+  // Apply service pack to quote
+  window.applyServiceToQuote = function(serviceId, mode = 'monthly') {
+    if (!window.ServiciosData) return;
+    const service = window.ServiciosData.getById(serviceId);
+    if (!service) return;
+
+    const isUsd = (quoteState.currency === 'USD $');
+
+    if (service.id === 'hosting-ssl') {
+      quoteState.items = [
+        {
+          id: Date.now(),
+          description: 'Hosting Cloud Administrado de Alta Velocidad + Certificado SSL Oficial (HTTPS)',
+          quantity: 1,
+          unitPrice: isUsd ? 20 : service.monthlyPrice,
+          discount: 0
+        }
+      ];
+      quoteState.notes = 'Servicio oficial de Hosting Cloud Administrado y Certificado de Seguridad SSL Oficial (Tarifa oficial: 20 USD mensuales).';
+    } else if (mode === 'monthly') {
+      // Modelo Principal de David: Subida + Abono Mensual
+      quoteState.items = [
+        {
+          id: Date.now(),
+          description: `Subida de Proyecto: ${service.name} (Diseño, maquetación y carga inicial)`,
+          quantity: 1,
+          unitPrice: isUsd ? service.setupPriceUsd : service.setupPrice,
+          discount: 0
+        },
+        {
+          id: Date.now() + 1,
+          description: `Abono Mensual: ${service.name} (Hosting Cloud, Certificado SSL y Mantenimiento)`,
+          quantity: 1,
+          unitPrice: isUsd ? service.monthlyPriceUsd : service.monthlyPrice,
+          discount: 0
+        }
+      ];
+      quoteState.notes = service.notesQuote || `Modalidad: Subida de proyecto (pago inicial) + Abono mensual recurrente. Incluye hosting cloud, certificado SSL (20 USD) y soporte continuo. Plazo de entrega estimado: ${service.deliveryDays}.`;
+    } else if (mode === 'monthly-only') {
+      quoteState.items = [
+        {
+          id: Date.now(),
+          description: `Abono Mensual: ${service.name} (Hosting Cloud, Certificado SSL y Mantenimiento)`,
+          quantity: 1,
+          unitPrice: isUsd ? service.monthlyPriceUsd : service.monthlyPrice,
+          discount: 0
+        }
+      ];
+      quoteState.notes = `Abono mensual de servicio web. Cobro del 1 al 10 de cada mes por transferencia bancaria. Incluye hosting y soporte continuo.`;
+    } else if (mode === 'setup-only') {
+      quoteState.items = [
+        {
+          id: Date.now(),
+          description: `Subida de Proyecto: ${service.name} (Diseño, maquetación y puesta en marcha)`,
+          quantity: 1,
+          unitPrice: isUsd ? service.setupPriceUsd : service.setupPrice,
+          discount: 0
+        }
+      ];
+      quoteState.notes = `Subida y puesta en marcha de proyecto. Plazo de entrega estimado: ${service.deliveryDays}. 50% anticipo al iniciar y 50% contra entrega.`;
+    } else if (mode === 'full') {
+      quoteState.items = [
+        {
+          id: Date.now(),
+          description: `Desarrollo Integral Llave en Mano: ${service.name}`,
+          quantity: 1,
+          unitPrice: isUsd ? service.fullPriceUsd : service.fullPrice,
+          discount: 0
+        }
+      ];
+      quoteState.notes = `Desarrollo completo llave en mano. Plazo de entrega estimado: ${service.deliveryDays}. 50% de anticipo para inicio y 50% contra entrega final.`;
+    }
+
+    const notesEl = document.getElementById('input-quote-notes');
+    if (notesEl) notesEl.value = quoteState.notes;
+    renderItemsTable();
+    renderTotals();
+    saveCurrentDraft();
+    showToast(`Plantilla "${service.name}" aplicada correctamente`, 'info');
+  };
 
   // Dynamic Item List Delegation
   const editorContainer = document.getElementById('items-editor-container');

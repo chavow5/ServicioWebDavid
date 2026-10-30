@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catálogo de Servicios | David Ramirez</title>
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              500: '#0284c7',
+              600: '#0369a1',
+              700: '#075985',
+              900: '#0c4a6e',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col font-sans">
+
+  <!-- Top App Navigation Bar -->
+  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8">
+      
+      <div class="h-14 sm:h-16 flex items-center justify-between gap-2">
+        <!-- Brand / Logo -->
+        <div class="flex items-center space-x-2 sm:space-x-3 min-w-0">
+          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-sky-400 font-bold text-base sm:text-lg flex-shrink-0">
+            S
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-base font-bold leading-tight tracking-tight flex items-center gap-1.5 truncate">
+              <span>Servicios Web</span>
+              <span class="text-[10px] font-medium px-1.5 py-0.5 bg-emerald-500/20 text-emerald-300 rounded-full border border-emerald-500/30">Abonos & Proyectos</span>
+            </h1>
+            <p class="text-[11px] text-slate-400 leading-none mt-0.5 truncate hidden sm:block">David Ramirez • Web Developer</p>
+          </div>
+        </div>
+
+        <!-- Navigation Switcher for Desktop -->
+        <div class="hidden md:flex items-center bg-slate-800 p-1 rounded-xl border border-slate-700/80 flex-shrink-0">
+          <a href="servicios.html" class="px-3 py-1 text-xs font-bold rounded-lg bg-sky-600 text-white shadow-sm flex items-center gap-1.5 transition" title="Catálogo de Servicios">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+            <span>Servicios</span>
+          </a>
+          <a href="index.html" class="px-3 py-1 text-xs font-semibold rounded-lg text-slate-300 hover:text-white transition flex items-center gap-1.5" title="Ir a Presupuestos">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            <span>Presupuestos</span>
+          </a>
+          <a href="contrato.html" class="px-3 py-1 text-xs font-semibold rounded-lg text-slate-300 hover:text-white transition flex items-center gap-1.5" title="Ir a Contratos">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+            <span>Contratos</span>
+          </a>
+          <a href="recibo.html" class="px-3 py-1 text-xs font-semibold rounded-lg text-slate-300 hover:text-white transition flex items-center gap-1.5" title="Ir a Recibos">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg>
+            <span>Recibos</span>
+          </a>
+        </div>
+
+        <!-- Quick actions -->
+        <div class="flex items-center gap-2">
+          <button id="btn-reset-services" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white border border-slate-700 transition" title="Restaurar precios y textos originales">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            <span class="hidden sm:inline">Restaurar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Document Switcher: 4 columns -->
+      <div class="md:hidden pb-2 pt-0.5 border-t border-slate-800/80">
+        <div class="grid grid-cols-4 gap-1 bg-slate-950/70 p-1 rounded-xl border border-slate-800 text-center">
+          <a href="servicios.html" class="py-1 px-1 text-[11px] font-bold rounded-lg bg-sky-600 text-white shadow-sm flex items-center justify-center gap-1">
+            <svg class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+            <span>Servicios</span>
+          </a>
+          <a href="index.html" class="py-1 px-1 text-[11px] font-semibold rounded-lg text-slate-300 hover:text-white transition flex items-center justify-center gap-1">
+            <svg class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            <span>Presup.</span>
+          </a>
+          <a href="contrato.html" class="py-1 px-1 text-[11px] font-semibold rounded-lg text-slate-300 hover:text-white transition flex items-center justify-center gap-1">
+            <svg class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+            <span>Contratos</span>
+          </a>
+          <a href="recibo.html" class="py-1 px-1 text-[11px] font-semibold rounded-lg text-slate-300 hover:text-white transition flex items-center justify-center gap-1">
+            <svg class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg>
+            <span>Recibos</span>
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-6 lg:p-8 space-y-6">
+    
+    <!-- Hero / Strategy Banner -->
+    <div class="bg-gradient-to-r from-slate-900 via-sky-950 to-slate-900 rounded-2xl p-4 sm:p-6 text-white shadow-md border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div class="space-y-1.5 max-w-2xl">
+        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-sky-500/20 border border-sky-400/30 text-sky-300 text-xs font-semibold">
+          <span>💼 Modelo Comercial Principal: Abonos Mensuales</span>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Catálogo de Servicios y Tarifas Oficiales</h2>
+        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          Tu esquema principal de ventas se basa en <strong>Subida de Proyecto (Setup inicial) + Abono Mensual Recurrente</strong>. El servicio de <strong>Hosting Cloud con Certificado SSL oficial tiene una tarifa fija de 20 USD</strong>.
+        </p>
+      </div>
+
+      <div class="flex items-center gap-3 bg-slate-800/80 p-3 rounded-xl border border-slate-700 flex-shrink-0">
+        <div class="w-10 h-10 rounded-lg bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-400 text-xl font-bold flex-shrink-0">
+          🔒
+        </div>
+        <div>
+          <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Tarifa Oficial</div>
+          <div class="text-base font-extrabold text-white font-mono">Hosting + SSL: <span class="text-emerald-400">20 USD</span></div>
+          <div class="text-[11px] text-slate-400">Cloud de alta velocidad + HTTPS</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick instructions -->
+    <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm text-xs">
+      <div class="flex items-center gap-2 text-slate-600">
+        <span class="w-5 h-5 rounded-full bg-sky-100 text-sky-700 flex items-center justify-center font-bold text-[11px]">⚡</span>
+        <span>Haz clic en <strong>"Crear Presupuesto"</strong>, <strong>"Crear Contrato"</strong> o <strong>"Crear Recibo"</strong> para cargar toda la información con 1 solo clic.</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-slate-400 font-medium">Ver valores en:</span>
+        <button id="toggle-currency-ars" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-sm transition">ARS ($)</button>
+        <button id="toggle-currency-usd" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">USD ($)</button>
+      </div>
+    </div>
+
+    <!-- Services Cards Grid -->
+    <div id="services-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <!-- Populated dynamically via JS -->
+    </div>
+
+  </main>
+
+  <!-- Edit Service Modal -->
+  <div id="modal-edit-service" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 hidden">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <span id="modal-service-icon" class="text-2xl">🚀</span>
+          <div>
+            <h3 id="modal-service-name" class="font-bold text-base text-slate-900">Editar Servicio</h3>
+            <p class="text-xs text-slate-500">Personaliza tus precios de subida y abono mensual</p>
+          </div>
+        </div>
+        <button type="button" id="btn-close-modal" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg">✕</button>
+      </div>
+
+      <input type="hidden" id="edit-service-id">
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre del Servicio</label>
+          <input type="text" id="edit-service-title" class="w-full text-xs px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 font-semibold">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Descripción Breve</label>
+          <input type="text" id="edit-service-shortdesc" class="w-full text-xs px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-0.5">Subida de Proyecto (ARS $)</label>
+            <input type="number" id="edit-service-setup" class="w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded-lg font-mono font-bold">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-0.5">Subida en USD ($)</label>
+            <input type="number" id="edit-service-setup-usd" class="w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded-lg font-mono">
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-sky-700 mb-0.5">Abono Mensual (ARS $)</label>
+            <input type="number" id="edit-service-monthly" class="w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded-lg font-mono font-bold text-sky-700">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-sky-700 mb-0.5">Abono Mensual (USD $)</label>
+            <input type="number" id="edit-service-monthly-usd" class="w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded-lg font-mono text-sky-700">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 mb-0.5">Proyecto Completo (ARS $)</label>
+            <input type="number" id="edit-service-full" class="w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded-lg font-mono">
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 mb-0.5">Proyecto Completo (USD $)</label>
+            <input type="number" id="edit-service-full-usd" class="w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded-lg font-mono">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Descripción Completa (Para Presupuesto y Contrato)</label>
+          <textarea id="edit-service-fulldesc" rows="3" class="w-full text-xs p-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Observaciones / Condiciones de Entrega</label>
+          <textarea id="edit-service-notes" rows="2" class="w-full text-xs p-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500"></textarea>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+        <button type="button" id="btn-cancel-edit" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg transition">Cancelar</button>
+        <button type="button" id="btn-save-service-edit" class="px-4 py-2 text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white rounded-lg shadow-sm transition">Guardar Cambios</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Load services data & page logic -->
+  <script src="js/servicios-data.js"></script>
+  <script>
+    let activeCurrency = 'ARS'; // 'ARS' | 'USD'
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderServicesGrid();
+      setupEventListeners();
+    });
+
+    function setupEventListeners() {
+      // Currency toggle
+      const btnArs = document.getElementById('toggle-currency-ars');
+      const btnUsd = document.getElementById('toggle-currency-usd');
+
+      btnArs.addEventListener('click', () => {
+        activeCurrency = 'ARS';
+        btnArs.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-sm transition';
+        btnUsd.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+        renderServicesGrid();
+      });
+
+      btnUsd.addEventListener('click', () => {
+        activeCurrency = 'USD';
+        btnUsd.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-sm transition';
+        btnArs.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+        renderServicesGrid();
+      });
+
+      // Reset catalog button
+      document.getElementById('btn-reset-services').addEventListener('click', () => {
+        if (confirm('¿Deseas restaurar todos los servicios y tarifas a los valores originales predeterminados?')) {
+          window.ServiciosData.reset();
+          renderServicesGrid();
+          showToast('Servicios restaurados a los valores originales', 'info');
+        }
+      });
+
+      // Modal buttons
+      document.getElementById('btn-close-modal').addEventListener('click', closeModal);
+      document.getElementById('btn-cancel-edit').addEventListener('click', closeModal);
+      document.getElementById('btn-save-service-edit').addEventListener('click', saveModalChanges);
+    }
+
+    function formatNumber(num) {
+      if (!num && num !== 0) return '0';
+      return num.toLocaleString('es-AR');
+    }
+
+    function renderServicesGrid() {
+      const container = document.getElementById('services-grid');
+      if (!container) return;
+      const list = window.ServiciosData.getAll();
+
+      container.innerHTML = list.map(item => {
+        const isHosting = item.id === 'hosting-ssl';
+        
+        let setupDisplay = activeCurrency === 'ARS' ? `$ ${formatNumber(item.setupPrice)}` : `USD $ ${item.setupPriceUsd}`;
+        let monthlyDisplay = activeCurrency === 'ARS' ? `$ ${formatNumber(item.monthlyPrice)}` : `USD $ ${item.monthlyPriceUsd}`;
+        let fullDisplay = activeCurrency === 'ARS' ? `$ ${formatNumber(item.fullPrice)}` : `USD $ ${item.fullPriceUsd}`;
+
+        if (isHosting) {
+          monthlyDisplay = activeCurrency === 'ARS' ? `$ ${formatNumber(item.monthlyPrice)} (20 USD)` : `20 USD`;
+        }
+
+        const scopeHtml = (item.scopeList || []).map(s => `
+          <li class="flex items-start gap-1.5 text-[11px] text-slate-600">
+            <span class="text-emerald-500 font-bold flex-shrink-0">✓</span>
+            <span>${s}</span>
+          </li>
+        `).join('');
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition flex flex-col overflow-hidden group">
+            
+            <!-- Card Header -->
+            <div class="p-5 pb-4 border-b border-slate-100 flex-1 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="text-2xl">${item.icon}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isHosting ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-sky-50 text-sky-700 border border-sky-200'}">${item.tag}</span>
+                </div>
+                <h3 class="font-bold text-base text-slate-900 group-hover:text-sky-600 transition leading-snug">${item.name}</h3>
+                <p class="text-xs text-slate-500 mt-1 leading-relaxed">${item.shortDesc}</p>
+              </div>
+
+              <!-- Scope features -->
+              <div class="mt-3 pt-3 border-t border-slate-100">
+                <ul class="space-y-1">
+                  ${scopeHtml}
+                </ul>
+              </div>
+            </div>
+
+            <!-- Price Breakdown Box -->
+            <div class="p-4 bg-slate-50/80 border-b border-slate-100 space-y-2">
+              ${!isHosting ? `
+                <div class="flex items-center justify-between">
+                  <span class="text-xs text-slate-500">Subida de Proyecto (Setup):</span>
+                  <span class="text-xs font-bold text-slate-800 font-mono">${setupDisplay}</span>
+                </div>
+                <div class="flex items-center justify-between bg-sky-50/80 p-2 rounded-lg border border-sky-100">
+                  <span class="text-xs font-bold text-sky-900 flex items-center gap-1">
+                    <span>🔄 Abono Mensual:</span>
+                  </span>
+                  <span class="text-sm font-extrabold text-sky-600 font-mono">${monthlyDisplay} <span class="text-[10px] font-normal text-sky-700">/mes</span></span>
+                </div>
+              ` : `
+                <div class="bg-emerald-50 p-2.5 rounded-lg border border-emerald-200 text-center">
+                  <div class="text-[11px] font-bold text-emerald-800 uppercase">Tarifa Oficial Hosting Cloud + SSL</div>
+                  <div class="text-xl font-extrabold text-emerald-600 font-mono">${monthlyDisplay}</div>
+                  <div class="text-[10px] text-emerald-700">Certificado SSL oficial incluido</div>
+                </div>
+              `}
+
+              ${!isHosting && item.fullPrice ? `
+                <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1">
+                  <span>Opción Proyecto Completo:</span>
+                  <span class="font-mono">${fullDisplay}</span>
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Action Buttons Footer -->
+            <div class="p-3 bg-white flex flex-col gap-1.5">
+              <div class="grid grid-cols-3 gap-1.5">
+                <!-- Crear Presupuesto -->
+                <a href="index.html?service=${item.id}&mode=monthly" class="py-1.5 px-2 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-lg text-center text-xs font-bold transition flex items-center justify-center gap-1" title="Generar Presupuesto con este servicio">
+                  <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                  <span>Presupuesto</span>
+                </a>
+
+                <!-- Crear Contrato -->
+                <a href="contrato.html?service=${item.id}" class="py-1.5 px-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-lg text-center text-xs font-bold transition flex items-center justify-center gap-1" title="Generar Contrato de Abono">
+                  <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                  <span>Contrato</span>
+                </a>
+
+                <!-- Crear Recibo -->
+                <a href="recibo.html?service=${item.id}" class="py-1.5 px-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-lg text-center text-xs font-bold transition flex items-center justify-center gap-1" title="Generar Recibo">
+                  <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg>
+                  <span>Recibo</span>
+                </a>
+              </div>
+
+              <!-- Editar Tarifa -->
+              <button type="button" onclick="openEditModal('${item.id}')" class="w-full py-1 text-[11px] text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded transition font-medium text-center">
+                ✏️ Modificar Precios o Textos
+              </button>
+            </div>
+
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Modal logic
+    function openEditModal(serviceId) {
+      const item = window.ServiciosData.getById(serviceId);
+      if (!item) return;
+
+      document.getElementById('edit-service-id').value = item.id;
+      document.getElementById('modal-service-icon').textContent = item.icon || '🚀';
+      document.getElementById('modal-service-name').textContent = item.name;
+
+      document.getElementById('edit-service-title').value = item.name || '';
+      document.getElementById('edit-service-shortdesc').value = item.shortDesc || '';
+      document.getElementById('edit-service-setup').value = item.setupPrice || 0;
+      document.getElementById('edit-service-setup-usd').value = item.setupPriceUsd || 0;
+      document.getElementById('edit-service-monthly').value = item.monthlyPrice || 0;
+      document.getElementById('edit-service-monthly-usd').value = item.monthlyPriceUsd || 0;
+      document.getElementById('edit-service-full').value = item.fullPrice || 0;
+      document.getElementById('edit-service-full-usd').value = item.fullPriceUsd || 0;
+      document.getElementById('edit-service-fulldesc').value = item.fullDesc || '';
+      document.getElementById('edit-service-notes').value = item.notesQuote || '';
+
+      document.getElementById('modal-edit-service').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modal-edit-service').classList.add('hidden');
+    }
+
+    function saveModalChanges() {
+      const id = document.getElementById('edit-service-id').value;
+      const list = window.ServiciosData.getAll();
+      const idx = list.findIndex(s => s.id === id);
+
+      if (idx !== -1) {
+        list[idx].name = document.getElementById('edit-service-title').value;
+        list[idx].shortDesc = document.getElementById('edit-service-shortdesc').value;
+        list[idx].setupPrice = Number(document.getElementById('edit-service-setup').value) || 0;
+        list[idx].setupPriceUsd = Number(document.getElementById('edit-service-setup-usd').value) || 0;
+        list[idx].monthlyPrice = Number(document.getElementById('edit-service-monthly').value) || 0;
+        list[idx].monthlyPriceUsd = Number(document.getElementById('edit-service-monthly-usd').value) || 0;
+        list[idx].fullPrice = Number(document.getElementById('edit-service-full').value) || 0;
+        list[idx].fullPriceUsd = Number(document.getElementById('edit-service-full-usd').value) || 0;
+        list[idx].fullDesc = document.getElementById('edit-service-fulldesc').value;
+        list[idx].notesQuote = document.getElementById('edit-service-notes').value;
+
+        window.ServiciosData.saveAll(list);
+        closeModal();
+        renderServicesGrid();
+        showToast('Precios y textos actualizados correctamente', 'success');
+      }
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        info: 'bg-slate-800 text-white',
+        warn: 'bg-amber-600 text-white'
+      };
+      toast.className = `${colors[type] || colors.info} px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 transform transition-all duration-200 pointer-events-auto`;
+      toast.textContent = msg;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 250);
+      }, 3000);
+    }
+  </script>
+</body>
+</html>
+

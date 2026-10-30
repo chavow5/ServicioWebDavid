@@ -35,11 +35,21 @@ const DEFAULT_RECEIPT = {
   number: 'REC-2026-001',
   date: new Date().toISOString().split('T')[0],
   currency: '$',
+  items: [
+    {
+      id: 1,
+      concept: 'Abono Mensual de Mantenimiento y Hosting Web',
+      conceptSub: 'Incluye hosting cloud, certificado SSL (20 USD), mantenimiento y soporte técnico.',
+      period: 'Mes en curso',
+      quantity: 1,
+      unitPrice: 50000
+    }
+  ],
   concept: 'Abono Mensual de Mantenimiento y Hosting Web',
-  conceptSub: 'Incluye actualización, hosting cloud, certificado SSL y soporte técnico.',
-  period: 'Mes de Octubre 2026',
+  conceptSub: 'Incluye hosting cloud, certificado SSL (20 USD), mantenimiento y soporte técnico.',
+  period: 'Mes en curso',
   monthsCount: 1,
-  monthlyAmount: 45000,
+  monthlyAmount: 50000,
   applyDiscount: false,
   discountVal: 0,
   discountReason: 'Bonificación especial',
@@ -59,14 +69,24 @@ const DEFAULT_RECEIPT = {
   status: 'Cobrado'
 };
 
-// Quick Service Presets
+// Quick Service Presets matching David Ramirez's Services Catalog
 const RECEIPT_PRESETS = {
-  'mantenimiento': {
+  'abono-mensual': {
     concept: 'Abono Mensual de Mantenimiento y Hosting Web',
-    conceptSub: 'Incluye actualización, hosting cloud, certificado SSL y soporte técnico.',
+    conceptSub: 'Incluye hosting cloud, certificado SSL (20 USD), mantenimiento y soporte técnico.',
     period: 'Mes en curso',
     monthsCount: 1,
-    monthlyAmount: 45000,
+    monthlyAmount: 50000,
+    currency: '$',
+    applyDiscount: false,
+    discountVal: 0
+  },
+  'subida-proyecto': {
+    concept: 'Subida de Proyecto / Puesta en Marcha (Setup Inicial)',
+    conceptSub: 'Diseño, maquetación, configuración cloud, certificado SSL y carga inicial.',
+    period: 'Pago Único Inicial',
+    monthsCount: 1,
+    monthlyAmount: 150000,
     currency: '$',
     applyDiscount: false,
     discountVal: 0
@@ -76,19 +96,70 @@ const RECEIPT_PRESETS = {
     conceptSub: 'Pago anticipado de trimestre completo con bonificación especial.',
     period: 'Próximos 3 meses',
     monthsCount: 3,
-    monthlyAmount: 45000,
+    monthlyAmount: 50000,
     currency: '$',
     applyDiscount: true,
     discountVal: 15000,
     discountReason: 'Bonificación por pago trimestral anticipado'
   },
-  'hosting': {
-    concept: 'Hosting Cloud Administrado y Certificado SSL Anual',
-    conceptSub: 'Infraestructura de alta disponibilidad y renovación de certificados.',
-    period: 'Servicio Anual',
+  'hosting-ssl': {
+    concept: 'Hosting Cloud Administrado y Certificado SSL Oficial (20 USD)',
+    conceptSub: 'Alojamiento cloud de alta disponibilidad y certificado de seguridad HTTPS.',
+    period: 'Mes en curso',
     monthsCount: 1,
-    monthlyAmount: 30000,
+    monthlyAmount: 20,
+    currency: 'USD $',
+    applyDiscount: false,
+    discountVal: 0
+  },
+  'landing-page': {
+    concept: 'Abono Mensual: Landing Page Comercial',
+    conceptSub: 'Hosting cloud, certificado SSL y soporte técnico continuo.',
+    period: 'Mes en curso',
+    monthsCount: 1,
+    monthlyAmount: 35000,
     currency: '$',
+    applyDiscount: false,
+    discountVal: 0
+  },
+  'software-personalizado': {
+    concept: 'Abono Mensual: Software Personalizado / Aplicación Web',
+    conceptSub: 'Infraestructura cloud, base de datos y soporte técnico prioritario.',
+    period: 'Mes en curso',
+    monthsCount: 1,
+    monthlyAmount: 75000,
+    currency: '$',
+    applyDiscount: false,
+    discountVal: 0
+  },
+  'excel-formulas': {
+    concept: 'Planilla Excel Personalizada con Fórmulas',
+    conceptSub: 'Diseño a medida, automatización de fórmulas y cálculos, entrega de archivo digital listo para usar.',
+    period: 'Pago Único',
+    monthsCount: 1,
+    monthlyAmount: 40000,
+    currency: '$',
+    applyDiscount: false,
+    discountVal: 0
+  },
+  // Legacy aliases
+  'mantenimiento': {
+    concept: 'Abono Mensual de Mantenimiento y Hosting Web',
+    conceptSub: 'Incluye hosting cloud, certificado SSL (20 USD), mantenimiento y soporte técnico.',
+    period: 'Mes en curso',
+    monthsCount: 1,
+    monthlyAmount: 50000,
+    currency: '$',
+    applyDiscount: false,
+    discountVal: 0
+  },
+  'hosting': {
+    concept: 'Hosting Cloud Administrado y Certificado SSL Oficial (20 USD)',
+    conceptSub: 'Alojamiento cloud de alta disponibilidad y certificado de seguridad HTTPS.',
+    period: 'Mes en curso',
+    monthsCount: 1,
+    monthlyAmount: 20,
+    currency: 'USD $',
     applyDiscount: false,
     discountVal: 0
   },
@@ -116,6 +187,14 @@ document.addEventListener('DOMContentLoaded', () => {
   loadSavedIssuer();
   loadSavedReceipt();
   setupEventListeners();
+
+  // URL param preloading from servicios.html
+  const urlParams = new URLSearchParams(window.location.search);
+  const sParam = urlParams.get('service');
+  if (sParam && RECEIPT_PRESETS[sParam]) {
+    applyReceiptPreset(sParam);
+  }
+
   renderReceipt();
   updateHistoryBadge();
   switchMobileTab('editor');
@@ -184,6 +263,20 @@ function loadSavedReceipt() {
     }
   }
 
+  // Backwards compatibility migration: Convert single flat concept to items array if missing
+  if (!Array.isArray(receiptState.items) || receiptState.items.length === 0) {
+    receiptState.items = [
+      {
+        id: Date.now(),
+        concept: receiptState.concept || 'Abono Mensual de Mantenimiento y Hosting Web',
+        conceptSub: receiptState.conceptSub || 'Incluye hosting cloud, certificado SSL (20 USD), mantenimiento y soporte técnico.',
+        period: receiptState.period || 'Mes en curso',
+        quantity: Math.max(1, parseInt(receiptState.monthsCount, 10) || 1),
+        unitPrice: Number(receiptState.monthlyAmount) || 50000
+      }
+    ];
+  }
+
   const setVal = (id, val) => {
     const el = document.getElementById(id);
     if (el) el.value = val !== undefined && val !== null ? val : '';
@@ -201,14 +294,13 @@ function loadSavedReceipt() {
   setVal('input-client-email', receiptState.client?.email || '');
   setVal('input-client-city', receiptState.client?.city || '');
 
-  // Populate receipt inputs
+  // Populate receipt header inputs
   setVal('input-receipt-number', receiptState.number || 'REC-2026-001');
   setVal('input-receipt-date', receiptState.date || new Date().toISOString().split('T')[0]);
-  setVal('input-service-concept', receiptState.concept || '');
-  setVal('input-period-description', receiptState.period || '');
-  setVal('input-months-count', receiptState.monthsCount || 1);
   setVal('select-receipt-currency', receiptState.currency || '$');
-  setVal('input-monthly-amount', receiptState.monthlyAmount || 45000);
+
+  // Populate dynamic items editor
+  renderReceiptItemsEditor();
 
   // Discount (Monto directo)
   setChecked('check-apply-discount', !!receiptState.applyDiscount);
@@ -378,6 +470,193 @@ function numeroALetras(amount, currency = '$') {
   return `${resultado} ${unitName} con ${decStr}/100`;
 }
 
+// HTML Escaping Helpers
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function escapeHtmlAttr(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+// -------------------------------------------------------------
+// Dynamic Receipt Items Editor (Multi-item form)
+// -------------------------------------------------------------
+function renderReceiptItemsEditor() {
+  const container = document.getElementById('receipt-items-editor-container');
+  if (!container) return;
+
+  if (!Array.isArray(receiptState.items) || receiptState.items.length === 0) {
+    receiptState.items = [
+      {
+        id: Date.now(),
+        concept: 'Abono Mensual de Mantenimiento y Hosting Web',
+        conceptSub: 'Incluye hosting cloud, certificado SSL (20 USD), mantenimiento y soporte técnico.',
+        period: 'Mes en curso',
+        quantity: 1,
+        unitPrice: 50000
+      }
+    ];
+  }
+
+  container.innerHTML = receiptState.items.map((item, index) => {
+    const isOnlyOne = receiptState.items.length === 1;
+    const itemSubtotal = (Math.max(1, parseFloat(item.quantity) || 1)) * (Number(item.unitPrice) || 0);
+
+    return `
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2.5 relative transition hover:border-slate-300 item-editor-card" data-item-id="${item.id}">
+        <div class="flex items-center justify-between pb-1 border-b border-slate-200/70">
+          <div class="flex items-center gap-2">
+            <span class="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-[11px]">${index + 1}</span>
+            <span class="text-xs font-bold text-slate-800">Concepto / Servicio #${index + 1}</span>
+          </div>
+          ${!isOnlyOne ? `
+            <button type="button" class="btn-remove-receipt-item text-slate-400 hover:text-rose-600 hover:bg-rose-50 p-1 rounded-lg transition" data-item-id="${item.id}" title="Eliminar este concepto">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </button>
+          ` : `
+            <span class="text-[10px] text-slate-400 italic">Ítem principal</span>
+          `}
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-medium text-slate-600 mb-0.5">Descripción / Concepto Principal</label>
+          <input type="text" class="item-input-concept w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 font-semibold text-slate-800" data-item-id="${item.id}" value="${escapeHtmlAttr(item.concept || '')}" placeholder="Ej. Abono Mensual / Subida de Proyecto">
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-medium text-slate-600 mb-0.5">Detalle / Subtítulo (Opcional)</label>
+          <input type="text" class="item-input-concept-sub w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 text-slate-600" data-item-id="${item.id}" value="${escapeHtmlAttr(item.conceptSub || '')}" placeholder="Ej. Incluye hosting cloud, SSL, soporte técnico...">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-0.5">
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 mb-0.5">Período / Detalle</label>
+            <input type="text" class="item-input-period w-full text-xs px-2 py-1.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500" data-item-id="${item.id}" value="${escapeHtmlAttr(item.period || '')}" placeholder="Ej. Octubre 2026">
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 mb-0.5">Cantidad</label>
+            <input type="number" min="1" step="1" class="item-input-qty w-full text-xs px-2 py-1.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 font-mono font-bold" data-item-id="${item.id}" value="${item.quantity || 1}">
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 mb-0.5">Monto Unitario (${receiptState.currency || '$'})</label>
+            <input type="number" min="0" step="any" class="item-input-price w-full text-xs px-2 py-1.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 font-mono font-bold" data-item-id="${item.id}" value="${item.unitPrice || 0}">
+          </div>
+        </div>
+
+        <div class="flex justify-between items-center pt-1 text-[11px] text-slate-500 border-t border-slate-200">
+          <span>Subtotal de este ítem:</span>
+          <span class="font-mono font-bold text-slate-800">${formatCurrency(itemSubtotal, receiptState.currency || '$')}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  attachReceiptItemsListeners();
+}
+
+function attachReceiptItemsListeners() {
+  const container = document.getElementById('receipt-items-editor-container');
+  if (!container) return;
+
+  // Concepts
+  container.querySelectorAll('.item-input-concept').forEach(input => {
+    input.addEventListener('input', (e) => {
+      const id = e.target.dataset.itemId;
+      const item = receiptState.items.find(it => String(it.id) === String(id));
+      if (item) {
+        item.concept = e.target.value;
+        renderReceipt();
+      }
+    });
+  });
+
+  // Concept Subs
+  container.querySelectorAll('.item-input-concept-sub').forEach(input => {
+    input.addEventListener('input', (e) => {
+      const id = e.target.dataset.itemId;
+      const item = receiptState.items.find(it => String(it.id) === String(id));
+      if (item) {
+        item.conceptSub = e.target.value;
+        renderReceipt();
+      }
+    });
+  });
+
+  // Periods
+  container.querySelectorAll('.item-input-period').forEach(input => {
+    input.addEventListener('input', (e) => {
+      const id = e.target.dataset.itemId;
+      const item = receiptState.items.find(it => String(it.id) === String(id));
+      if (item) {
+        item.period = e.target.value;
+        renderReceipt();
+      }
+    });
+  });
+
+  // Quantities
+  container.querySelectorAll('.item-input-qty').forEach(input => {
+    input.addEventListener('input', (e) => {
+      const id = e.target.dataset.itemId;
+      const item = receiptState.items.find(it => String(it.id) === String(id));
+      if (item) {
+        item.quantity = Math.max(1, parseFloat(e.target.value) || 1);
+        renderReceipt();
+        // Update subtotal display within the card without re-rendering everything
+        const card = container.querySelector(`.item-editor-card[data-item-id="${id}"]`);
+        if (card) {
+          const subEl = card.querySelector('.font-mono.font-bold.text-slate-800');
+          if (subEl) subEl.textContent = formatCurrency((item.quantity * (Number(item.unitPrice) || 0)), receiptState.currency || '$');
+        }
+      }
+    });
+  });
+
+  // Unit Prices
+  container.querySelectorAll('.item-input-price').forEach(input => {
+    input.addEventListener('input', (e) => {
+      const id = e.target.dataset.itemId;
+      const item = receiptState.items.find(it => String(it.id) === String(id));
+      if (item) {
+        item.unitPrice = Number(e.target.value) || 0;
+        renderReceipt();
+        // Update subtotal display within the card without re-rendering everything
+        const card = container.querySelector(`.item-editor-card[data-item-id="${id}"]`);
+        if (card) {
+          const subEl = card.querySelector('.font-mono.font-bold.text-slate-800');
+          if (subEl) subEl.textContent = formatCurrency(((Math.max(1, parseFloat(item.quantity) || 1)) * item.unitPrice), receiptState.currency || '$');
+        }
+      }
+    });
+  });
+
+  // Remove Buttons
+  container.querySelectorAll('.btn-remove-receipt-item').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.itemId;
+      if (receiptState.items.length <= 1) {
+        showToast('El recibo debe tener al menos un concepto', 'info');
+        return;
+      }
+      receiptState.items = receiptState.items.filter(it => String(it.id) !== String(id));
+      renderReceiptItemsEditor();
+      renderReceipt();
+      showToast('Concepto eliminado del recibo', 'info');
+    });
+  });
+}
+
 // -------------------------------------------------------------
 // Rendering Live Preview
 // -------------------------------------------------------------
@@ -438,21 +717,53 @@ function renderReceipt() {
   setElText('receipt-view-client-phone', clientPhone);
   setElText('receipt-view-client-email', clientEmail);
 
-  // Concept & Quantities
-  const concept = receiptState.concept || 'Abono Mensual de Mantenimiento Web';
-  const period = receiptState.period || 'Mes en curso';
-  const monthsCount = Math.max(1, parseInt(receiptState.monthsCount, 10) || 1);
-  const monthlyAmount = Number(receiptState.monthlyAmount) || 0;
-  const subtotal = monthsCount * monthlyAmount;
+  // Render Dynamic Items Rows in Preview Table
+  const tbody = document.getElementById('receipt-view-items-tbody');
+  let subtotal = 0;
 
-  setElText('receipt-view-concept', concept);
-  setElText('receipt-view-concept-sub', receiptState.conceptSub || 'Pago de servicios web profesionales.');
-  setElText('receipt-view-period', period);
-  setElText('receipt-view-months', `${monthsCount} ${monthsCount === 1 ? 'mes' : 'meses'}`);
-  setElText('receipt-view-unit-price', formatCurrency(monthlyAmount, currency));
-  setElText('receipt-view-row-subtotal', formatCurrency(subtotal, currency));
+  if (tbody) {
+    if (!receiptState.items || receiptState.items.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="5" class="p-4 text-center text-slate-400 italic">No hay conceptos cargados en este recibo.</td>
+        </tr>
+      `;
+    } else {
+      tbody.innerHTML = receiptState.items.map(item => {
+        const qty = Math.max(1, parseFloat(item.quantity) || 1);
+        const price = Number(item.unitPrice) || 0;
+        const rowSub = qty * price;
+        subtotal += rowSub;
+
+        return `
+          <tr>
+            <td class="p-3 border-r border-black align-top">
+              <p class="font-bold text-black text-xs leading-snug">${escapeHtml(item.concept || 'Servicio Web')}</p>
+              ${item.conceptSub ? `<p class="text-[10.5px] text-slate-600 mt-0.5 leading-tight">${escapeHtml(item.conceptSub)}</p>` : ''}
+            </td>
+            <td class="p-3 border-r border-black align-top font-medium text-slate-800">
+              ${escapeHtml(item.period || '-')}
+            </td>
+            <td class="p-3 border-r border-black text-center align-top font-mono font-bold text-slate-900">
+              ${qty} ${qty === 1 ? 'mes/ud.' : 'meses/uds.'}
+            </td>
+            <td class="p-3 border-r border-black text-right align-top font-mono text-slate-900">
+              ${formatCurrency(price, currency)}
+            </td>
+            <td class="p-3 text-right align-top font-mono font-bold text-black">
+              ${formatCurrency(rowSub, currency)}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+  }
+
+  // Update Totals and Counters
+  const countText = `${(receiptState.items || []).length} ${(receiptState.items || []).length === 1 ? 'ítem' : 'ítems'}`;
   setElText('field-subtotal-display', formatCurrency(subtotal, currency));
-  setElText('receipt-view-total-months', `${monthsCount} ${monthsCount === 1 ? 'mes' : 'meses'}`);
+  setElText('receipt-view-total-items-count', countText);
+  setElText('receipt-view-total-months', countText);
   setElText('receipt-view-subtotal', formatCurrency(subtotal, currency));
 
   // ---------------------------------------------------------
@@ -801,14 +1112,35 @@ function setupEventListeners() {
     });
   });
 
-  // Receipt Service Inputs
+  // Add Receipt Item Button
+  const btnAddItem = document.getElementById('btn-add-receipt-item');
+  if (btnAddItem) {
+    btnAddItem.addEventListener('click', () => {
+      if (!Array.isArray(receiptState.items)) receiptState.items = [];
+      receiptState.items.push({
+        id: Date.now(),
+        concept: 'Servicio Web Adicional',
+        conceptSub: '',
+        period: 'Mes en curso',
+        quantity: 1,
+        unitPrice: 0
+      });
+      renderReceiptItemsEditor();
+      renderReceipt();
+      showToast('Nuevo concepto agregado al recibo', 'success');
+
+      // Scroll smoothly into view
+      const container = document.getElementById('receipt-items-editor-container');
+      if (container && container.lastElementChild) {
+        container.lastElementChild.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    });
+  }
+
+  // Receipt Global Inputs
   const receiptInputs = [
     { id: 'input-receipt-number', key: 'number' },
     { id: 'input-receipt-date', key: 'date' },
-    { id: 'input-service-concept', key: 'concept' },
-    { id: 'input-period-description', key: 'period' },
-    { id: 'input-months-count', key: 'monthsCount', isNum: true },
-    { id: 'input-monthly-amount', key: 'monthlyAmount', isNum: true },
     { id: 'input-discount-val', key: 'discountVal', isNum: true },
     { id: 'input-discount-reason', key: 'discountReason' },
     { id: 'input-transaction-ref', key: 'transactionRef' },
@@ -875,45 +1207,70 @@ function setupEventListeners() {
     });
   }
 
-  // Presets
-  document.querySelectorAll('.btn-preset-receipt').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const presetKey = btn.dataset.preset;
-      const preset = RECEIPT_PRESETS[presetKey];
-      if (!preset) return;
+  // Presets (Intelligent append or replace)
+  window.applyReceiptPreset = function(presetKey) {
+    const preset = RECEIPT_PRESETS[presetKey];
+    if (!preset) return;
 
-      receiptState.concept = preset.concept;
-      receiptState.conceptSub = preset.conceptSub;
-      receiptState.period = preset.period;
-      receiptState.monthsCount = preset.monthsCount;
-      receiptState.monthlyAmount = preset.monthlyAmount;
+    if (!Array.isArray(receiptState.items)) {
+      receiptState.items = [];
+    }
+
+    const newItem = {
+      id: Date.now(),
+      concept: preset.concept,
+      conceptSub: preset.conceptSub,
+      period: preset.period,
+      quantity: preset.monthsCount || 1,
+      unitPrice: preset.monthlyAmount || 0
+    };
+
+    // If there is only 1 item and its description is default or empty, replace it; otherwise append
+    const isFirstEmptyOrDefault = receiptState.items.length === 1 && (
+      !receiptState.items[0].concept || 
+      receiptState.items[0].concept === 'Abono Mensual de Mantenimiento y Hosting Web' ||
+      receiptState.items[0].concept === 'Servicio Web Adicional' ||
+      receiptState.items[0].unitPrice === 0 ||
+      receiptState.items[0].unitPrice === 50000
+    );
+
+    if (isFirstEmptyOrDefault) {
+      receiptState.items = [newItem];
+    } else {
+      receiptState.items.push(newItem);
+    }
+
+    // Set currency if specified by preset (e.g. Hosting 20 USD)
+    if (preset.currency && (presetKey === 'hosting-ssl' || receiptState.items.length === 1)) {
       receiptState.currency = preset.currency;
-      receiptState.applyDiscount = !!preset.applyDiscount;
+      const selCurr = document.getElementById('select-receipt-currency');
+      if (selCurr) selCurr.value = preset.currency;
+    }
+
+    if (preset.applyDiscount) {
+      receiptState.applyDiscount = true;
       receiptState.discountVal = preset.discountVal || 0;
       if (preset.discountReason) receiptState.discountReason = preset.discountReason;
 
-      const setVal = (id, val) => {
-        const el = document.getElementById(id);
-        if (el) el.value = val;
-      };
+      const checkDisc = document.getElementById('check-apply-discount');
+      if (checkDisc) checkDisc.checked = true;
+      const boxDisc = document.getElementById('box-discount-inputs');
+      if (boxDisc) boxDisc.classList.remove('hidden');
+      const inputDiscVal = document.getElementById('input-discount-val');
+      if (inputDiscVal) inputDiscVal.value = receiptState.discountVal;
+      const inputDiscReason = document.getElementById('input-discount-reason');
+      if (inputDiscReason) inputDiscReason.value = receiptState.discountReason || '';
+    }
 
-      setVal('input-service-concept', receiptState.concept);
-      setVal('input-period-description', receiptState.period);
-      setVal('input-months-count', receiptState.monthsCount);
-      setVal('input-monthly-amount', receiptState.monthlyAmount);
-      setVal('select-receipt-currency', receiptState.currency);
+    updateDiscountCurrencySymbol();
+    renderReceiptItemsEditor();
+    renderReceipt();
+    showToast(`Concepto "${preset.concept}" agregado al recibo`, 'success');
+  };
 
-      if (checkDiscount) checkDiscount.checked = receiptState.applyDiscount;
-      if (boxDiscount) {
-        if (receiptState.applyDiscount) boxDiscount.classList.remove('hidden');
-        else boxDiscount.classList.add('hidden');
-      }
-      setVal('input-discount-val', receiptState.discountVal);
-      if (preset.discountReason) setVal('input-discount-reason', preset.discountReason);
-
-      updateDiscountCurrencySymbol();
-      renderReceipt();
-      showToast(`Plantilla "${btn.textContent.trim()}" aplicada`, 'info');
+  document.querySelectorAll('.btn-preset-receipt').forEach(btn => {
+    btn.addEventListener('click', () => {
+      applyReceiptPreset(btn.dataset.preset);
     });
   });
 
@@ -975,7 +1332,17 @@ function createNewReceipt() {
       id: 'rec_' + Date.now(),
       number: nextNum,
       date: new Date().toISOString().split('T')[0],
-      client: { ...receiptState.client }
+      client: { ...receiptState.client },
+      items: [
+        {
+          id: Date.now(),
+          concept: 'Abono Mensual de Mantenimiento y Hosting Web',
+          conceptSub: 'Incluye hosting cloud, certificado SSL (20 USD), mantenimiento y soporte técnico.',
+          period: 'Mes en curso',
+          quantity: 1,
+          unitPrice: 50000
+        }
+      ]
     };
     loadSavedReceipt();
     renderReceipt();
@@ -1033,8 +1400,17 @@ function saveCurrentReceipt() {
 }
 
 function calculateTotal(state) {
-  const months = Math.max(1, parseInt(state.monthsCount, 10) || 1);
-  const subtotal = months * (Number(state.monthlyAmount) || 0);
+  let subtotal = 0;
+  if (Array.isArray(state.items) && state.items.length > 0) {
+    subtotal = state.items.reduce((sum, it) => {
+      const qty = Math.max(1, parseFloat(it.quantity) || 1);
+      const price = Number(it.unitPrice) || 0;
+      return sum + (qty * price);
+    }, 0);
+  } else {
+    const months = Math.max(1, parseInt(state.monthsCount, 10) || 1);
+    subtotal = months * (Number(state.monthlyAmount) || 0);
+  }
   let discount = 0;
   if (state.applyDiscount && Number(state.discountVal) > 0) {
     discount = Math.min(subtotal, Math.max(0, Number(state.discountVal) || 0));
@@ -1123,6 +1499,13 @@ function renderHistoryList() {
   listEl.innerHTML = history.map(item => {
     const total = calculateTotal(item);
     const curr = item.currency || '$';
+    const hasItems = Array.isArray(item.items) && item.items.length > 0;
+    const firstItem = hasItems ? item.items[0] : { concept: item.concept, period: item.period };
+    const itemsCount = hasItems ? item.items.length : 1;
+    const itemsDesc = itemsCount > 1
+      ? `${firstItem.concept || 'Servicio'} <span class="text-emerald-700 font-semibold">(+${itemsCount - 1} concepto${itemsCount > 2 ? 's' : ''})</span>`
+      : `${firstItem.concept || 'Servicio'} • <span class="font-semibold">${firstItem.period || 'Período'}</span>`;
+
     return `
       <div class="bg-white border border-slate-200 hover:border-emerald-300 rounded-xl p-3 flex items-center justify-between gap-3 shadow-sm transition">
         <div class="min-w-0 flex-1">
@@ -1132,7 +1515,7 @@ function renderHistoryList() {
             <span class="text-[10px] text-slate-400 font-mono">${formatDate(item.date)}</span>
           </div>
           <p class="text-[11px] text-slate-600 truncate mt-0.5">
-            ${item.concept || 'Servicio'} • <span class="font-semibold">${item.period || 'Período'}</span> (${item.monthsCount || 1} ${item.monthsCount === 1 ? 'mes' : 'meses'})
+            ${itemsDesc}
           </p>
         </div>
         <div class="flex items-center gap-3 flex-shrink-0">
