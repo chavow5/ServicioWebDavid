@@ -1,0 +1,85 @@
+[debug] [2026-12-02T21:38:03.869Z] ----------------------------------------------------------------------
+[debug] [2026-12-02T21:38:03.872Z] Command:       C:\Program Files\nodejs\node.exe C:\Users\david\AppData\Local\npm-cache\_npx\ba4f1959e38407b5\node_modules\firebase-tools\lib\bin\firebase.js deploy --only auth --project servicioweb-david --non-interactive --debug
+[debug] [2026-12-02T21:38:03.873Z] CLI Version:   15.37.0
+[debug] [2026-12-02T21:38:03.874Z] Platform:      win32
+[debug] [2026-12-02T21:38:03.874Z] Node Version:  v22.15.0
+[debug] [2026-12-02T21:38:03.874Z] Detected Agent: antigravity
+[debug] [2026-12-02T21:38:03.875Z] Time:          Wed Dec 02 2026 18:38:03 GMT-0300 (hora estándar de Argentina)
+[debug] [2026-12-02T21:38:03.875Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2026-12-02T21:38:07.774Z] Object "/auth" in "firebase.json" has unknown property: {"additionalProperty":"authorizedDomains"}
+[debug] [2026-12-02T21:38:07.785Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-12-02T21:38:07.785Z] > authorizing via signed-in user (davidramirezw5@gmail.com)
+[debug] [2026-12-02T21:38:07.785Z] [iam] checking project servicioweb-david for permissions ["firebase.projects.get","firebase.projects.update","firebaseauth.configs.update"]
+[debug] [2026-12-02T21:38:07.799Z] Checked if tokens are valid: true, expires at: 1796251042360
+[debug] [2026-12-02T21:38:07.799Z] Checked if tokens are valid: true, expires at: 1796251042360
+[debug] [2026-12-02T21:38:07.801Z] >>> [apiv2][query] POST https://cloudresourcemanager.googleapis.com/v1/projects/servicioweb-david:testIamPermissions [none]
+[debug] [2026-12-02T21:38:07.801Z] >>> [apiv2][(partial)header] POST https://cloudresourcemanager.googleapis.com/v1/projects/servicioweb-david:testIamPermissions  x-goog-user-project=servicioweb-david
+[debug] [2026-12-02T21:38:07.801Z] >>> [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/servicioweb-david:testIamPermissions {"permissions":["firebase.projects.get","firebase.projects.update","firebaseauth.configs.update"]}
+[debug] [2026-12-02T21:38:09.001Z] <<< [apiv2][status] POST https://cloudresourcemanager.googleapis.com/v1/projects/servicioweb-david:testIamPermissions 200
+[debug] [2026-12-02T21:38:09.002Z] <<< [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/servicioweb-david:testIamPermissions {"permissions":["firebase.projects.get","firebase.projects.update","firebaseauth.configs.update"]}
+[info] 
+[info] === Deploying to 'servicioweb-david'...
+[info] 
+[info] i  deploying auth 
+[debug] [2026-12-02T21:38:09.006Z] Checked if tokens are valid: true, expires at: 1796251042360
+[debug] [2026-12-02T21:38:09.006Z] Checked if tokens are valid: true, expires at: 1796251042360
+[debug] [2026-12-02T21:38:09.007Z] >>> [apiv2][query] GET https://firebase.googleapis.com/v1beta1/projects/servicioweb-david:searchApps pageSize=100
+[debug] [2026-12-02T21:38:09.709Z] <<< [apiv2][status] GET https://firebase.googleapis.com/v1beta1/projects/servicioweb-david:searchApps 200
+[debug] [2026-12-02T21:38:09.709Z] <<< [apiv2][body] GET https://firebase.googleapis.com/v1beta1/projects/servicioweb-david:searchApps {"apps":[{"name":"projects/servicioweb-david/webApps/1:308819900935:web:eaee649ac45228583888a2","displayName":"ServicioWeb David Web","platform":"WEB","appId":"1:308819900935:web:eaee649ac45228583888a2","namespace":"MzYzMDEyNGItMGI1NC00NjlkLWEyOGEtNTc1OGFmMTdlMjVk","apiKeyId":"ab4e1149-10e4-4c14-ac14-7319aa6a5205","state":"ACTIVE","expireTime":"1970-01-01T00:00:00Z"}]}
+[info] Enabling auth providers: Google sign-in...
+[debug] [2026-12-02T21:38:09.710Z] [provision] Starting Firebase app provisioning...
+[debug] [2026-12-02T21:38:09.710Z] [provision] Request: {
+  "appNamespace": "1:308819900935:web:eaee649ac45228583888a2",
+  "parent": "projects/servicioweb-david",
+  "firebaseAuthInput": {
+    "googleSigninProviderMode": "PROVIDER_ENABLED",
+    "googleSigninProviderConfig": {
+      "publicDisplayName": "ServicioWeb David",
+      "customerSupportEmail": "davidramirezw5@gmail.com"
+    }
+  },
+  "webInput": {}
+}
+[debug] [2026-12-02T21:38:09.710Z] Checked if tokens are valid: true, expires at: 1796251042360
+[debug] [2026-12-02T21:38:09.710Z] Checked if tokens are valid: true, expires at: 1796251042360
+[debug] [2026-12-02T21:38:09.711Z] >>> [apiv2][query] POST https://firebase.googleapis.com/v1alpha/firebase:provisionFirebaseApp [none]
+[debug] [2026-12-02T21:38:09.711Z] >>> [apiv2][body] POST https://firebase.googleapis.com/v1alpha/firebase:provisionFirebaseApp {"appNamespace":"1:308819900935:web:eaee649ac45228583888a2","parent":"projects/servicioweb-david","firebaseAuthInput":{"googleSigninProviderMode":"PROVIDER_ENABLED","googleSigninProviderConfig":{"publicDisplayName":"ServicioWeb David","customerSupportEmail":"davidramirezw5@gmail.com"}},"webInput":{}}
+[debug] [2026-12-02T21:38:11.170Z] <<< [apiv2][status] POST https://firebase.googleapis.com/v1alpha/firebase:provisionFirebaseApp 200
+[debug] [2026-12-02T21:38:11.170Z] <<< [apiv2][body] POST https://firebase.googleapis.com/v1alpha/firebase:provisionFirebaseApp {"name":"operations/workflows/ZTc0Y2VlY2ItN2VlNi00MDg0LWEyNzktOTI0YmVkYWE5MTRj"}
+[debug] [2026-12-02T21:38:11.170Z] [provision] Operation started: operations/workflows/ZTc0Y2VlY2ItN2VlNi00MDg0LWEyNzktOTI0YmVkYWE5MTRj
+[debug] [2026-12-02T21:38:11.170Z] [provision] Polling for operation completion...
+[debug] [2026-12-02T21:38:11.172Z] Checked if tokens are valid: true, expires at: 1796251042360
+[debug] [2026-12-02T21:38:11.172Z] Checked if tokens are valid: true, expires at: 1796251042360
+[debug] [2026-12-02T21:38:11.172Z] >>> [apiv2][query] GET https://firebase.googleapis.com/v1beta1/operations/workflows/ZTc0Y2VlY2ItN2VlNi00MDg0LWEyNzktOTI0YmVkYWE5MTRj [none]
+[debug] [2026-12-02T21:38:11.868Z] <<< [apiv2][status] GET https://firebase.googleapis.com/v1beta1/operations/workflows/ZTc0Y2VlY2ItN2VlNi00MDg0LWEyNzktOTI0YmVkYWE5MTRj 200
+[debug] [2026-12-02T21:38:11.869Z] <<< [apiv2][body] GET https://firebase.googleapis.com/v1beta1/operations/workflows/ZTc0Y2VlY2ItN2VlNi00MDg0LWEyNzktOTI0YmVkYWE5MTRj {"name":"operations/workflows/ZTc0Y2VlY2ItN2VlNi00MDg0LWEyNzktOTI0YmVkYWE5MTRj"}
+[debug] [2026-12-02T21:38:12.072Z] [Provision Firebase App Poller] Retrying task index 0
+[debug] [2026-12-02T21:38:12.073Z] Checked if tokens are valid: true, expires at: 1796251042360
+[debug] [2026-12-02T21:38:12.074Z] Checked if tokens are valid: true, expires at: 1796251042360
+[debug] [2026-12-02T21:38:12.074Z] >>> [apiv2][query] GET https://firebase.googleapis.com/v1beta1/operations/workflows/ZTc0Y2VlY2ItN2VlNi00MDg0LWEyNzktOTI0YmVkYWE5MTRj [none]
+[debug] [2026-12-02T21:38:12.735Z] <<< [apiv2][status] GET https://firebase.googleapis.com/v1beta1/operations/workflows/ZTc0Y2VlY2ItN2VlNi00MDg0LWEyNzktOTI0YmVkYWE5MTRj 200
+[debug] [2026-12-02T21:38:12.735Z] <<< [apiv2][body] GET https://firebase.googleapis.com/v1beta1/operations/workflows/ZTc0Y2VlY2ItN2VlNi00MDg0LWEyNzktOTI0YmVkYWE5MTRj {"name":"operations/workflows/ZTc0Y2VlY2ItN2VlNi00MDg0LWEyNzktOTI0YmVkYWE5MTRj"}
+[debug] [2026-12-02T21:38:13.136Z] [Provision Firebase App Poller] Retrying task index 0
+[debug] [2026-12-02T21:38:13.136Z] Checked if tokens are valid: true, expires at: 1796251042360
+[debug] [2026-12-02T21:38:13.136Z] Checked if tokens are valid: true, expires at: 1796251042360
+[debug] [2026-12-02T21:38:13.137Z] >>> [apiv2][query] GET https://firebase.googleapis.com/v1beta1/operations/workflows/ZTc0Y2VlY2ItN2VlNi00MDg0LWEyNzktOTI0YmVkYWE5MTRj [none]
+[debug] [2026-12-02T21:38:13.824Z] <<< [apiv2][status] GET https://firebase.googleapis.com/v1beta1/operations/workflows/ZTc0Y2VlY2ItN2VlNi00MDg0LWEyNzktOTI0YmVkYWE5MTRj 200
+[debug] [2026-12-02T21:38:13.824Z] <<< [apiv2][body] GET https://firebase.googleapis.com/v1beta1/operations/workflows/ZTc0Y2VlY2ItN2VlNi00MDg0LWEyNzktOTI0YmVkYWE5MTRj {"name":"operations/workflows/ZTc0Y2VlY2ItN2VlNi00MDg0LWEyNzktOTI0YmVkYWE5MTRj"}
+[debug] [2026-12-02T21:38:14.627Z] [Provision Firebase App Poller] Retrying task index 0
+[debug] [2026-12-02T21:38:14.628Z] Checked if tokens are valid: true, expires at: 1796251042360
+[debug] [2026-12-02T21:38:14.628Z] Checked if tokens are valid: true, expires at: 1796251042360
+[debug] [2026-12-02T21:38:14.629Z] >>> [apiv2][query] GET https://firebase.googleapis.com/v1beta1/operations/workflows/ZTc0Y2VlY2ItN2VlNi00MDg0LWEyNzktOTI0YmVkYWE5MTRj [none]
+[debug] [2026-12-02T21:38:15.247Z] <<< [apiv2][status] GET https://firebase.googleapis.com/v1beta1/operations/workflows/ZTc0Y2VlY2ItN2VlNi00MDg0LWEyNzktOTI0YmVkYWE5MTRj 200
+[debug] [2026-12-02T21:38:15.247Z] <<< [apiv2][body] GET https://firebase.googleapis.com/v1beta1/operations/workflows/ZTc0Y2VlY2ItN2VlNi00MDg0LWEyNzktOTI0YmVkYWE5MTRj {"name":"operations/workflows/ZTc0Y2VlY2ItN2VlNi00MDg0LWEyNzktOTI0YmVkYWE5MTRj"}
+[debug] [2026-12-02T21:38:16.861Z] [Provision Firebase App Poller] Retrying task index 0
+[debug] [2026-12-02T21:38:16.862Z] Checked if tokens are valid: true, expires at: 1796251042360
+[debug] [2026-12-02T21:38:16.863Z] Checked if tokens are valid: true, expires at: 1796251042360
+[debug] [2026-12-02T21:38:16.863Z] >>> [apiv2][query] GET https://firebase.googleapis.com/v1beta1/operations/workflows/ZTc0Y2VlY2ItN2VlNi00MDg0LWEyNzktOTI0YmVkYWE5MTRj [none]
+[debug] [2026-12-02T21:38:17.519Z] <<< [apiv2][status] GET https://firebase.googleapis.com/v1beta1/operations/workflows/ZTc0Y2VlY2ItN2VlNi00MDg0LWEyNzktOTI0YmVkYWE5MTRj 200
+[debug] [2026-12-02T21:38:17.520Z] <<< [apiv2][body] GET https://firebase.googleapis.com/v1beta1/operations/workflows/ZTc0Y2VlY2ItN2VlNi00MDg0LWEyNzktOTI0YmVkYWE5MTRj {"name":"operations/workflows/ZTc0Y2VlY2ItN2VlNi00MDg0LWEyNzktOTI0YmVkYWE5MTRj"}
+[debug] [2026-12-02T21:38:20.734Z] [Provision Firebase App Poller] Retrying task index 0
+[debug] [2026-12-02T21:38:20.734Z] Checked if tokens are valid: true, expires at: 1796251042360
+[debug] [2026-12-02T21:38:20.734Z] Checked if tokens are valid: true, expires at: 1796251042360
+[debug] [2026-12-02T21:38:20.735Z] >>> [apiv2][query] GET https://firebase.googleapis.com/v1beta1/operations/workflows/ZTc0Y2VlY2ItN2VlNi00MDg0LWEyNzktOTI0YmVkYWE5MTRj [none]
+[debug] [2026-12-02T21:38:21.393Z] <<< [apiv2][status] GET https://firebase.googleapis.com/v1beta1/operations/workflows/ZTc0Y2VlY2ItN2VlNi00MDg0LWEyNzktOTI0YmVkYWE5MTRj 200

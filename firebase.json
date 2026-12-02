@@ -7,13 +7,6 @@
     "indexes": "firestore.indexes.json"
   },
   "auth": {
-    "authorizedDomains": [
-      "localhost",
-      "127.0.0.1",
-      "servicioweb-david.firebaseapp.com",
-      "servicioweb-david.web.app",
-      "serviciowebdavid.vercel.app"
-    ],
     "providers": {
       "googleSignIn": {
         "oAuthBrandDisplayName": "ServicioWeb David",

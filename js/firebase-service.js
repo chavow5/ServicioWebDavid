@@ -82,11 +82,35 @@ googleProvider.setCustomParameters({ prompt: 'select_account' });
 // Estado de autenticación reactivo
 let currentUser = null;
 let authReady = false;
+let lastAuthError = '';
 const authListeners = new Set();
+
+function formatAuthError(err) {
+  const code = err?.code || '';
+  if (code === 'auth/unauthorized-domain') {
+    const host = window.location.hostname || 'este dominio';
+    return `El dominio "${host}" todavía no está autorizado en Firebase Authentication (Authentication → Settings → Authorized domains).`;
+  }
+  if (code === 'auth/unauthorized-email') {
+    return 'La cuenta de Google seleccionada no tiene permiso de acceso a este panel privado.';
+  }
+  if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+    return '';
+  }
+  if (code === 'auth/network-request-failed') {
+    return 'Sin conexión a internet para verificar Google. Revisá tu red e intentá de nuevo.';
+  }
+  return err?.message || 'No se pudo iniciar sesión con Google.';
+}
 
 // Capturar resultado si volvió de signInWithRedirect en celular
 getRedirectResult(auth).catch((err) => {
   console.warn('Error al completar login redirect:', err?.code || err);
+  const msg = formatAuthError(err);
+  if (msg) {
+    lastAuthError = msg;
+    refreshGlobalAuthGate();
+  }
 });
 
 function isAuthorizedUser(user) {
@@ -102,6 +126,7 @@ onAuthStateChanged(auth, (user) => {
   currentUser = user;
   authReady = true;
   const authorized = isAuthorizedUser(user);
+  if (authorized) lastAuthError = '';
   const state = { user, isAuthorized: authorized, authReady: true };
   authListeners.forEach((cb) => {
     try {
@@ -128,19 +153,28 @@ function onAuthReady(callback) {
 }
 
 async function signInWithGoogle() {
+  lastAuthError = '';
   try {
     const result = await signInWithPopup(auth, googleProvider);
     if (!isAuthorizedUser(result.user)) {
-      throw Object.assign(
+      const err = Object.assign(
         new Error('Esta cuenta no tiene permiso de acceso. Iniciá sesión con la cuenta autorizada.'),
         { code: 'auth/unauthorized-email' }
       );
+      lastAuthError = formatAuthError(err);
+      refreshGlobalAuthGate();
+      throw err;
     }
     return result.user;
   } catch (err) {
     if (err?.code === 'auth/popup-blocked' || err?.code === 'auth/operation-not-supported-in-this-environment') {
       await signInWithRedirect(auth, googleProvider);
       return null;
+    }
+    const msg = formatAuthError(err);
+    if (msg) {
+      lastAuthError = msg;
+      refreshGlobalAuthGate();
     }
     throw err;
   }
@@ -954,29 +988,30 @@ function refreshGlobalAuthGate() {
         </svg>
         <span>${isWrongAccount ? 'Cambiar cuenta de Google' : 'Iniciar sesión con Google'}</span>
       </button>
-      <p id="global-auth-error" class="hidden text-xs text-rose-400 font-medium"></p>
+      <p id="global-auth-error" class="${lastAuthError ? '' : 'hidden'} text-xs text-rose-400 font-medium bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2">${lastAuthError}</p>
       <p class="text-[11px] text-slate-500">Acceso protegido con Firebase Authentication</p>
     </div>
   `;
 
   const loginBtn = overlay.querySelector('#btn-global-google-login');
-  const errEl = overlay.querySelector('#global-auth-error');
   if (loginBtn) {
     loginBtn.addEventListener('click', async () => {
       try {
         loginBtn.disabled = true;
-        if (errEl) errEl.classList.add('hidden');
+        lastAuthError = '';
         if (isWrongAccount) {
           await logout();
         }
         await signInWithGoogle();
       } catch (err) {
-        if (err?.code !== 'auth/popup-closed-by-user' && errEl) {
-          errEl.textContent = err?.message || 'No se pudo iniciar sesión con Google.';
-          errEl.classList.remove('hidden');
+        const msg = formatAuthError(err);
+        if (msg) {
+          lastAuthError = msg;
+          refreshGlobalAuthGate();
         }
       } finally {
-        loginBtn.disabled = false;
+        const currentBtn = document.querySelector('#btn-global-google-login');
+        if (currentBtn) currentBtn.disabled = false;
       }
     });
   }
