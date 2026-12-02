@@ -17,7 +17,7 @@ const DEFAULT_ISSUER = {
   trade: 'CHAVO',
   name: 'David Ramirez',
   subtitle: 'Web Developer',
-  documentLabel: 'Servicios Profesionales Freelance',
+  documentLabel: 'Presupuesto de Desarrollo Web',
   phone: '+54 9 3804 201334',
   dni: '43416310',
   web: 'https://davidramirezweb.vercel.app/',
@@ -29,12 +29,35 @@ const DEFAULT_ISSUER = {
   invertLogo: true
 };
 
+// Local Date & Monthly Numbering Helpers (backed by js/doc-numbering.js)
+function getTodayDateLocal() {
+  if (window.DocNumbering) return window.DocNumbering.getLocalTodayYmd();
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function getDueDate14Days(fromYmd) {
+  if (window.DocNumbering) return window.DocNumbering.addDaysToYmd(fromYmd || getTodayDateLocal(), 14);
+  const d = new Date();
+  d.setDate(d.getDate() + 14);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function getInitialQuoteNumber(dateYmd) {
+  const histNums = getSavedQuotes().map(q => q.number);
+  if (window.DocNumbering) {
+    return window.DocNumbering.getNextNumber('presupuesto', dateYmd || getTodayDateLocal(), histNums);
+  }
+  const m = String(new Date().getMonth() + 1).padStart(2, '0');
+  return `${m}-100`;
+}
+
 // Default Quote Template matching David's core business model (Setup + Abono Mensual)
 const DEFAULT_QUOTE = {
   id: 'quote_' + Date.now(),
-  number: '00005-00001601',
-  date: new Date().toISOString().split('T')[0],
-  dueDate: new Date(Date.now() + 15 * 86400000).toISOString().split('T')[0],
+  number: getInitialQuoteNumber(),
+  date: getTodayDateLocal(),
+  dueDate: getDueDate14Days(getTodayDateLocal()),
   currency: '$',
   paymentCond: '50% Anticipo - Saldo contra entrega',
   client: {
@@ -64,6 +87,7 @@ const DEFAULT_QUOTE = {
   globalDiscount: 0,
   advancePct: 50,
   showAdvance: true,
+  showSignature: true,
   status: 'Pendiente'
 };
 
@@ -106,6 +130,9 @@ function loadSavedIssuer() {
       if (issuerState.bank?.includes('Mercado Pago') || !issuerState.bank) issuerState.bank = DEFAULT_ISSUER.bank;
       if (issuerState.location?.includes('Buenos Aires') || issuerState.location?.includes('Capital') || !issuerState.location) issuerState.location = DEFAULT_ISSUER.location;
       if (issuerState.city?.includes('Buenos Aires') || issuerState.city?.includes('Capital') || !issuerState.city) issuerState.city = DEFAULT_ISSUER.city;
+      if (issuerState.documentLabel === undefined || issuerState.documentLabel === null || /servicios profesionales freelance|desarrollo web y soluciones digitales/i.test(issuerState.documentLabel)) {
+        issuerState.documentLabel = DEFAULT_ISSUER.documentLabel;
+      }
     } catch (e) {
       console.error('Error reading issuer storage:', e);
     }
@@ -154,14 +181,34 @@ function loadSavedDraft() {
     localStorage.removeItem(STORAGE_KEYS.LAST_CLIENT);
   }
 
+  // Fecha de emisión siempre al día de hoy y vencimiento 14 días después (salvo al reabrir un presupuesto viejo del historial)
+  const todayLocal = getTodayDateLocal();
+  if (!quoteState._loadedFromHistory) {
+    quoteState.date = todayLocal;
+    quoteState.dueDate = getDueDate14Days(todayLocal);
+  } else if (!quoteState.dueDate) {
+    quoteState.dueDate = getDueDate14Days(quoteState.date || todayLocal);
+  }
+
+  // Asegurar formato mensual corto MM-100 / MM-101 del mes vigente
+  const histNums = getSavedQuotes().map(q => q.number);
+  if (window.DocNumbering && !quoteState._loadedFromHistory) {
+    quoteState.number = window.DocNumbering.ensureCurrentMonthNumber(
+      'presupuesto',
+      quoteState.number,
+      quoteState.date,
+      histNums
+    );
+  }
+
   const setVal = (id, val) => {
     const el = document.getElementById(id);
     if (el) el.value = val !== undefined && val !== null ? val : '';
   };
 
-  setVal('input-quote-number', quoteState.number || '00005-00001601');
-  setVal('input-quote-date', quoteState.date || new Date().toISOString().split('T')[0]);
-  setVal('input-quote-due-date', quoteState.dueDate || new Date(Date.now() + 15 * 86400000).toISOString().split('T')[0]);
+  setVal('input-quote-number', quoteState.number || getInitialQuoteNumber(quoteState.date));
+  setVal('input-quote-date', quoteState.date || todayLocal);
+  setVal('input-quote-due-date', quoteState.dueDate || getDueDate14Days(quoteState.date || todayLocal));
   setVal('select-currency', quoteState.currency || '$');
   setVal('input-quote-payment-condition', quoteState.paymentCond || '50% Anticipo - Saldo contra entrega');
   
@@ -177,6 +224,9 @@ function loadSavedDraft() {
 
   const checkAdv = document.getElementById('check-show-advance');
   if (checkAdv) checkAdv.checked = quoteState.showAdvance !== false;
+
+  const checkSig = document.getElementById('check-show-signature');
+  if (checkSig) checkSig.checked = quoteState.showSignature !== false;
 }
 
 // -------------------------------------------------------------
@@ -218,11 +268,18 @@ function renderIssuerSection() {
   setElText('view-issuer-trade', issuerState.trade);
   setElText('view-issuer-name', issuerState.name);
   setElText('view-issuer-subtitle', issuerState.subtitle);
-  setElText('view-issuer-document-label', issuerState.documentLabel);
+  const docLabelEl = document.getElementById('view-issuer-document-label');
+  if (docLabelEl) {
+    const labelText = (issuerState.documentLabel || '').trim();
+    docLabelEl.textContent = labelText;
+    docLabelEl.classList.toggle('hidden', !labelText);
+  }
   setElText('view-issuer-phone', 'TEL: ' + issuerState.phone);
   setElText('view-issuer-web', issuerState.web);
   setElText('view-issuer-location', (issuerState.location || '').toUpperCase());
   setElText('view-issuer-contact-name', issuerState.name);
+  setElText('view-sig-issuer-name', (issuerState.name || 'DAVID RAMIREZ').toUpperCase());
+  setElText('view-sig-issuer-subtitle', issuerState.subtitle || 'Web Developer');
   setElText('view-bank-details', issuerState.bank);
 
   // Logo Previews
@@ -394,6 +451,12 @@ function renderTotals() {
     } else {
       advanceBox.classList.add('hidden');
     }
+  }
+
+  // Signature Box
+  const sigBox = document.getElementById('view-quote-signature-box');
+  if (sigBox) {
+    sigBox.classList.toggle('hidden', quoteState.showSignature === false);
   }
 
   updatePreviewScale();
@@ -647,11 +710,22 @@ function setupEventListeners() {
   quoteInputs.forEach(({ id, key, fn }) => {
     const el = document.getElementById(id);
     if (el) {
-      el.addEventListener('input', (e) => {
+      const handleFieldUpdate = (e) => {
         quoteState[key] = e.target.value;
+        // Al cambiar la fecha de emisión, recalcular automáticamente el vencimiento a +14 días
+        if (key === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(quoteState.date)) {
+          const newDue = getDueDate14Days(quoteState.date);
+          quoteState.dueDate = newDue;
+          const dueEl = document.getElementById('input-quote-due-date');
+          if (dueEl) dueEl.value = newDue;
+        }
         fn();
         autoSaveDraft();
-      });
+      };
+      el.addEventListener('input', handleFieldUpdate);
+      if (key === 'date' || key === 'dueDate') {
+        el.addEventListener('change', handleFieldUpdate);
+      }
     }
   });
 
@@ -697,6 +771,15 @@ function setupEventListeners() {
   if (checkAdvance) {
     checkAdvance.addEventListener('change', (e) => {
       quoteState.showAdvance = e.target.checked;
+      renderTotals();
+      autoSaveDraft();
+    });
+  }
+
+  const checkSignature = document.getElementById('check-show-signature');
+  if (checkSignature) {
+    checkSignature.addEventListener('change', (e) => {
+      quoteState.showSignature = e.target.checked;
       renderTotals();
       autoSaveDraft();
     });
@@ -919,21 +1002,27 @@ function triggerPrint() {
 // -------------------------------------------------------------
 function createNewQuote() {
   if (confirm('¿Deseas iniciar un nuevo presupuesto? Se generará un nuevo número correlativo y se limpiará la lista de ítems.')) {
-    const currentNum = quoteState.number || '00005-00001601';
-    let nextNum = '00005-00001602';
-    const match = currentNum.match(/^(\d{5})-(\d{8})$/);
-    if (match) {
-      const pos = match[1];
-      const seq = (parseInt(match[2], 10) + 1).toString().padStart(8, '0');
-      nextNum = `${pos}-${seq}`;
+    const todayLocal = getTodayDateLocal();
+    const dueLocal = getDueDate14Days(todayLocal);
+
+    // Confirmar el número actual en el contador mensual antes de pasar al siguiente (100 -> 101 -> 102...)
+    if (window.DocNumbering && quoteState.number) {
+      window.DocNumbering.commitUsedNumber('presupuesto', quoteState.number, quoteState.date || todayLocal);
     }
+
+    const histNums = getSavedQuotes().map(q => q.number);
+    if (quoteState.number) histNums.push(quoteState.number);
+    const nextNum = window.DocNumbering
+      ? window.DocNumbering.getNextNumber('presupuesto', todayLocal, histNums)
+      : getInitialQuoteNumber(todayLocal);
 
     quoteState = {
       ...DEFAULT_QUOTE,
       id: 'quote_' + Date.now(),
       number: nextNum,
-      date: new Date().toISOString().split('T')[0],
-      dueDate: new Date(Date.now() + 15 * 86400000).toISOString().split('T')[0],
+      date: todayLocal,
+      dueDate: dueLocal,
+      _loadedFromHistory: false,
       client: {
         name: '',
         phone: '',
@@ -954,6 +1043,7 @@ function createNewQuote() {
       ]
     };
 
+    autoSaveDraft();
     loadSavedDraft();
     renderAll();
     showToast('Nuevo presupuesto iniciado con Nº ' + nextNum, 'success');
@@ -1005,6 +1095,9 @@ function saveCurrentQuote() {
   }
 
   saveQuotesList(list);
+  if (window.DocNumbering && quoteState.number) {
+    window.DocNumbering.commitUsedNumber('presupuesto', quoteState.number, quoteState.date);
+  }
   if (isHistoryUnlocked) renderHistoryList();
 }
 
@@ -1194,6 +1287,8 @@ function renderHistoryList(filterQuery = '') {
       const target = quotes.find(q => q.id === qId);
       if (target) {
         quoteState = JSON.parse(JSON.stringify(target));
+        quoteState._loadedFromHistory = true;
+        autoSaveDraft();
         loadSavedDraft();
         renderAll();
         document.getElementById('modal-history').classList.add('hidden');

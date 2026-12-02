@@ -151,10 +151,19 @@ table th, table td {
   input[type="number"],
   input[type="date"],
   input[type="password"],
+  input[type="url"],
+  input[type="tel"],
+  input[type="search"],
   select,
   textarea {
     font-size: 16px !important;
   }
+}
+
+/* Smooth mobile swipeable pill bars */
+.filter-pill,
+.cat-pill {
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* Touch scrolling smooth */

@@ -29,11 +29,26 @@ const DEFAULT_ISSUER = {
   invertLogo: true
 };
 
+function getReceiptTodayLocal() {
+  if (window.DocNumbering) return window.DocNumbering.getLocalTodayYmd();
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function getInitialReceiptNumber(dateYmd) {
+  const histNums = getSavedReceipts().map(r => r.number);
+  if (window.DocNumbering) {
+    return window.DocNumbering.getNextNumber('recibo', dateYmd || getReceiptTodayLocal(), histNums);
+  }
+  const m = String(new Date().getMonth() + 1).padStart(2, '0');
+  return `${m}-100`;
+}
+
 // Default Receipt Template
 const DEFAULT_RECEIPT = {
   id: 'rec_' + Date.now(),
-  number: 'REC-2026-001',
-  date: new Date().toISOString().split('T')[0],
+  number: getInitialReceiptNumber(),
+  date: getReceiptTodayLocal(),
   currency: '$',
   items: [
     {
@@ -294,9 +309,24 @@ function loadSavedReceipt() {
   setVal('input-client-email', receiptState.client?.email || '');
   setVal('input-client-city', receiptState.client?.city || '');
 
+  // Asegurar fecha de hoy y formato mensual corto MM-100 / MM-101
+  const todayLocal = getReceiptTodayLocal();
+  if (!receiptState._loadedFromHistory) {
+    receiptState.date = todayLocal;
+    if (window.DocNumbering) {
+      const histNums = getSavedReceipts().map(r => r.number);
+      receiptState.number = window.DocNumbering.ensureCurrentMonthNumber(
+        'recibo',
+        receiptState.number,
+        receiptState.date,
+        histNums
+      );
+    }
+  }
+
   // Populate receipt header inputs
-  setVal('input-receipt-number', receiptState.number || 'REC-2026-001');
-  setVal('input-receipt-date', receiptState.date || new Date().toISOString().split('T')[0]);
+  setVal('input-receipt-number', receiptState.number || getInitialReceiptNumber(receiptState.date));
+  setVal('input-receipt-date', receiptState.date || todayLocal);
   setVal('select-receipt-currency', receiptState.currency || '$');
 
   // Populate dynamic items editor
@@ -691,7 +721,7 @@ function renderReceipt() {
   });
 
   // Receipt Number & Date
-  setElText('receipt-view-number', receiptState.number || 'REC-2026-001');
+  setElText('receipt-view-number', receiptState.number || getInitialReceiptNumber(receiptState.date));
   setElText('receipt-view-date', formatDate(receiptState.date));
 
   // Stamp Badge
@@ -1326,12 +1356,17 @@ function autoSaveDraft() {
 
 function createNewReceipt() {
   if (confirm('¿Deseás crear un nuevo recibo en blanco? Se generará un nuevo número correlativo.')) {
-    const nextNum = getNextReceiptNumber();
+    const todayLocal = getReceiptTodayLocal();
+    if (window.DocNumbering && receiptState.number) {
+      window.DocNumbering.commitUsedNumber('recibo', receiptState.number, receiptState.date || todayLocal);
+    }
+    const nextNum = getNextReceiptNumber(todayLocal);
     receiptState = {
       ...DEFAULT_RECEIPT,
       id: 'rec_' + Date.now(),
       number: nextNum,
-      date: new Date().toISOString().split('T')[0],
+      date: todayLocal,
+      _loadedFromHistory: false,
       client: { ...receiptState.client },
       items: [
         {
@@ -1344,26 +1379,21 @@ function createNewReceipt() {
         }
       ]
     };
+    autoSaveDraft();
     loadSavedReceipt();
     renderReceipt();
     showToast(`Nuevo recibo ${nextNum} iniciado`, 'success');
   }
 }
 
-function getNextReceiptNumber() {
-  const history = getSavedReceipts();
-  if (history.length === 0) return 'REC-2026-001';
-  const highest = history.reduce((max, item) => {
-    const match = (item.number || '').match(/REC-\d+-(\d+)/);
-    if (match) {
-      const n = parseInt(match[1], 10);
-      return n > max ? n : max;
-    }
-    return max;
-  }, 1);
-  const next = highest + 1;
-  const year = new Date().getFullYear();
-  return `REC-${year}-${String(next).padStart(3, '0')}`;
+function getNextReceiptNumber(dateYmd) {
+  const histNums = getSavedReceipts().map(r => r.number);
+  if (receiptState?.number) histNums.push(receiptState.number);
+  if (window.DocNumbering) {
+    return window.DocNumbering.getNextNumber('recibo', dateYmd || getReceiptTodayLocal(), histNums);
+  }
+  const m = String(new Date().getMonth() + 1).padStart(2, '0');
+  return `${m}-100`;
 }
 
 function getSavedReceipts() {
@@ -1395,6 +1425,9 @@ function saveCurrentReceipt() {
   }
 
   localStorage.setItem(STORAGE_KEYS.RECEIPTS_HISTORY, JSON.stringify(history));
+  if (window.DocNumbering && receiptState.number) {
+    window.DocNumbering.commitUsedNumber('recibo', receiptState.number, receiptState.date);
+  }
   updateHistoryBadge();
   if (isHistoryUnlocked) renderHistoryList();
 }
@@ -1539,7 +1572,9 @@ function renderHistoryList() {
       const id = btn.dataset.id;
       const found = history.find(r => r.id === id);
       if (found) {
-        receiptState = { ...found };
+        receiptState = JSON.parse(JSON.stringify(found));
+        receiptState._loadedFromHistory = true;
+        autoSaveDraft();
         loadSavedReceipt();
         renderReceipt();
         closeHistoryModal();

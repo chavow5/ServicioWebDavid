@@ -1,0 +1,24 @@
+{
+  "firestore": {
+    "database": "servicioweb-db",
+    "location": "southamerica-east1",
+    "edition": "enterprise",
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "auth": {
+    "authorizedDomains": [
+      "localhost",
+      "127.0.0.1",
+      "servicioweb-david.firebaseapp.com",
+      "servicioweb-david.web.app",
+      "serviciowebdavid.vercel.app"
+    ],
+    "providers": {
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "ServicioWeb David",
+        "supportEmail": "davidramirezw5@gmail.com"
+      }
+    }
+  }
+}

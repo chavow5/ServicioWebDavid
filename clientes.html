@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Clientes y Cobros | David Ramirez</title>
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              500: '#0284c7',
+              600: '#0369a1',
+              700: '#075985',
+              900: '#0c4a6e',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col font-sans pb-20 md:pb-6">
+
+  <!-- Top App Navigation Bar -->
+  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8">
+
+      <!-- Top Row -->
+      <div class="h-14 sm:h-16 flex items-center justify-between gap-2">
+        <!-- Mobile Left: Hamburger + Section Name (Hidden on Desktop web) -->
+        <div class="flex lg:hidden items-center gap-2 min-w-0">
+          <button id="btn-mobile-menu" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobile-nav-drawer"
+            class="w-9 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 flex items-center justify-center flex-shrink-0 transition active:scale-95">
+            <svg data-menu-icon="open" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            <svg data-menu-icon="close" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+          <span class="text-sm font-bold tracking-tight truncate">Clientes</span>
+        </div>
+
+        <!-- Desktop Navigation Switcher -->
+        <div class="hidden lg:flex items-center bg-slate-800 p-1 rounded-xl border border-slate-700/80 flex-shrink-0">
+          <a href="servicios.html" class="px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-300 hover:text-white transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+            <span>Servicios</span>
+          </a>
+          <a href="index.html" class="px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-300 hover:text-white transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            <span>Presupuestos</span>
+          </a>
+          <a href="contrato.html" class="px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-300 hover:text-white transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+            <span>Contratos</span>
+          </a>
+          <a href="recibo.html" class="px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-300 hover:text-white transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg>
+            <span>Recibos</span>
+          </a>
+          <a href="clientes.html" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-violet-600 text-white shadow-sm flex items-center gap-1.5 transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            <span>Clientes</span>
+          </a>
+          <a href="proyectos.html" class="px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-300 hover:text-white transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
+            <span>Proyectos</span>
+          </a>
+        </div>
+
+        <!-- Right Controls -->
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+          <div id="firebase-auth-header"></div>
+          <button id="btn-new-client-top" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-violet-600 hover:bg-violet-500 text-white shadow transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+            <span>Nuevo Cliente</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Mobile Hamburger Navigation Drawer -->
+    <div id="mobile-nav-drawer" class="hidden lg:hidden border-t border-slate-800 bg-slate-900 shadow-2xl">
+      <div class="max-w-7xl mx-auto px-3 py-3 space-y-1">
+        <a href="servicios.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition">
+          <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+          <span>Servicios</span>
+        </a>
+        <a href="index.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition">
+          <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          <span>Presupuestos</span>
+        </a>
+        <a href="contrato.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition">
+          <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+          <span>Contratos</span>
+        </a>
+        <a href="recibo.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition">
+          <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg>
+          <span>Recibos</span>
+        </a>
+        <a href="clientes.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold bg-violet-600 text-white shadow-sm">
+          <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span>Clientes</span>
+        </a>
+        <a href="proyectos.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition">
+          <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
+          <span>Proyectos</span>
+        </a>
+        <div class="pt-2 mt-1 border-t border-slate-800 px-3 text-[11px] text-slate-400">
+          David Ramirez • Web Developer
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4 sm:space-y-5">
+
+    <!-- Loading Auth Screen -->
+    <section id="auth-loading" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-8 text-center space-y-3">
+      <div class="w-10 h-10 mx-auto rounded-full border-4 border-violet-200 border-t-violet-600 animate-spin"></div>
+      <p class="text-sm font-semibold text-slate-600">Conectando con Firebase...</p>
+    </section>
+
+    <!-- Auth Gate (When Signed Out or Unauthorized Account) -->
+    <section id="auth-gate" class="hidden max-w-md mx-auto bg-white rounded-2xl border border-slate-200 shadow-md p-6 sm:p-8 text-center space-y-5 mt-4">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-violet-100 text-violet-700 flex items-center justify-center text-3xl">
+        🔐
+      </div>
+      <div class="space-y-1.5">
+        <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Panel Privado de Clientes</h2>
+        <p id="auth-gate-message" class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          Iniciá sesión con tu cuenta de Google para ver y gestionar tus clientes, fechas de pago y cuotas desde tu celular o PC.
+        </p>
+      </div>
+      <button id="btn-google-signin" type="button" class="w-full min-h-[48px] inline-flex items-center justify-center gap-2.5 px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white text-sm font-bold shadow-md transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12.545 10.239v3.821h5.445c-.712 2.315-2.647 3.972-5.445 3.972a6.033 6.033 0 110-12.064c1.498 0 2.866.549 3.921 1.453l2.814-2.814A9.969 9.969 0 0012.545 2C7.021 2 2.543 6.477 2.543 12s4.478 10 10.002 10c8.396 0 10.249-7.85 9.426-11.748l-9.426-.013z"/>
+        </svg>
+        <span id="btn-google-signin-text">Iniciar sesión con Google</span>
+      </button>
+      <p class="text-[11px] text-slate-400">
+        Datos cifrados y protegidos en Firestore (`servicioweb-db`).
+      </p>
+    </section>
+
+    <!-- Authenticated App Content -->
+    <div id="app-content" class="hidden space-y-4 sm:space-y-5">
+
+      <!-- KPI Summary Cards (2x2 on Mobile, 4 cols on Desktop) -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+        <button type="button" data-kpi-filter="vencido" class="text-left bg-white hover:border-red-300 active:scale-[0.99] rounded-2xl p-3.5 sm:p-4 border border-slate-200 shadow-sm transition">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wide text-red-600">Vencidos</span>
+            <span class="w-7 h-7 rounded-lg bg-red-50 text-red-600 flex items-center justify-center text-sm">⚠️</span>
+          </div>
+          <p id="kpi-overdue" class="text-2xl sm:text-3xl font-black text-slate-900 mt-1.5 font-mono">0</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Deben cuota o abono</p>
+        </button>
+
+        <button type="button" data-kpi-filter="por_vencer" class="text-left bg-white hover:border-amber-300 active:scale-[0.99] rounded-2xl p-3.5 sm:p-4 border border-slate-200 shadow-sm transition">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wide text-amber-600">Por Vencer</span>
+            <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-sm">⏰</span>
+          </div>
+          <p id="kpi-due-soon" class="text-2xl sm:text-3xl font-black text-slate-900 mt-1.5 font-mono">0</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Próximos 5 días</p>
+        </button>
+
+        <button type="button" data-kpi-filter="al_dia" class="text-left bg-white hover:border-emerald-300 active:scale-[0.99] rounded-2xl p-3.5 sm:p-4 border border-slate-200 shadow-sm transition">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wide text-emerald-600">Al Día / Pagados</span>
+            <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm">✅</span>
+          </div>
+          <p id="kpi-up-to-date" class="text-2xl sm:text-3xl font-black text-slate-900 mt-1.5 font-mono">0</p>
+          <p class="text-[11px] text-slate-500 mt-0.5"><span id="kpi-total-clients">0</span> clientes totales</p>
+        </button>
+
+        <div class="bg-gradient-to-br from-slate-900 to-violet-950 rounded-2xl p-3.5 sm:p-4 text-white shadow-sm border border-slate-800">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wide text-violet-300">Cobrado este mes</span>
+            <span class="w-7 h-7 rounded-lg bg-violet-500/20 text-violet-300 flex items-center justify-center text-sm">💰</span>
+          </div>
+          <p id="kpi-month-income" class="text-lg sm:text-2xl font-black text-white mt-1.5 font-mono truncate">$ 0</p>
+          <p id="kpi-month-count" class="text-[11px] text-slate-300 mt-0.5">0 pagos registrados</p>
+        </div>
+      </section>
+
+      <!-- View Switcher (Clientes vs Historial de Pagos) + Search & Filters -->
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3 sm:p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <!-- Tab switcher -->
+          <div class="grid grid-cols-2 sm:inline-flex bg-slate-100 p-1 rounded-xl gap-1">
+            <button id="tab-view-clients" type="button" class="px-3 py-2 sm:py-1.5 rounded-lg text-xs font-bold bg-white text-violet-700 shadow-sm transition">
+              👥 Mis Clientes (<span id="badge-clients-count">0</span>)
+            </button>
+            <button id="tab-view-payments" type="button" class="px-3 py-2 sm:py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+              🧾 Historial Pagos (<span id="badge-payments-count">0</span>)
+            </button>
+          </div>
+
+          <!-- Search Input -->
+          <div class="relative flex-1 sm:max-w-xs">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <input id="input-search" type="text" placeholder="Buscar cliente, plan o presupuesto..." class="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-violet-500 focus:border-violet-500 outline-none bg-slate-50 focus:bg-white">
+          </div>
+        </div>
+
+        <!-- Filter Pills (Mobile Horizontal Swipeable) -->
+        <div id="client-filter-bar" class="flex items-center gap-1.5 overflow-x-auto pb-1 -mx-1 px-1">
+          <button type="button" data-filter="todos" class="filter-pill px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-slate-900 text-white transition">Todos</button>
+          <button type="button" data-filter="vencido" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-red-50 hover:text-red-700 transition">⚠️ Vencidos</button>
+          <button type="button" data-filter="por_vencer" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-amber-50 hover:text-amber-700 transition">⏰ Por vencer</button>
+          <button type="button" data-filter="al_dia" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition">✅ Al día</button>
+          <button type="button" data-filter="cuotas_presupuesto" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-violet-50 hover:text-violet-700 transition">📋 En cuotas</button>
+          <button type="button" data-filter="abono_mensual" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-sky-50 hover:text-sky-700 transition">🔄 Abono mensual</button>
+          <button type="button" data-filter="pagado" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition">🏁 Pagados</button>
+        </div>
+      </section>
+
+      <!-- Clients Grid -->
+      <section id="view-clients-section">
+        <div id="clients-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5 sm:gap-4">
+          <!-- Populated dynamically -->
+        </div>
+        <div id="clients-empty" class="hidden bg-white rounded-2xl border-2 border-dashed border-slate-300 p-8 text-center space-y-3">
+          <div class="text-4xl">👥</div>
+          <h3 class="text-base font-bold text-slate-800">Todavía no hay clientes cargados</h3>
+          <p class="text-xs sm:text-sm text-slate-500 max-w-sm mx-auto">
+            Cargá tu primer cliente para llevar el control exacto de qué fecha pagó, qué cuota debe pagar y enviar recordatorios o recibos en 1 toque.
+          </p>
+          <button id="btn-empty-new-client" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold shadow transition">
+            <span>+ Agregar primer cliente</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Payments Ledger Section -->
+      <section id="view-payments-section" class="hidden space-y-3">
+        <div id="payments-list" class="space-y-2.5">
+          <!-- Populated dynamically -->
+        </div>
+        <div id="payments-empty" class="hidden bg-white rounded-2xl border-2 border-dashed border-slate-300 p-8 text-center space-y-2">
+          <div class="text-4xl">🧾</div>
+          <h3 class="text-base font-bold text-slate-800">Sin pagos registrados todavía</h3>
+          <p class="text-xs text-slate-500">Cuando registres un pago desde la tarjeta de cualquier cliente, va a aparecer aquí con su fecha exacta y cuota.</p>
+        </div>
+      </section>
+
+    </div>
+
+  </main>
+
+  <!-- Mobile Floating Action Button -->
+  <button id="btn-fab-new-client" type="button" class="hidden fixed bottom-5 right-4 z-40 sm:hidden inline-flex items-center gap-2 px-4 py-3.5 rounded-full bg-violet-600 hover:bg-violet-500 active:scale-95 text-white text-sm font-bold shadow-xl shadow-violet-900/30 transition">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+    <span>Nuevo Cliente</span>
+  </button>
+
+  <!-- Modal: Crear / Editar Cliente (Bottom sheet on mobile, centered modal on desktop) -->
+  <div id="modal-client" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-2xl max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden animate-fade-in">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between flex-shrink-0 bg-slate-50">
+        <div>
+          <h3 id="modal-client-title" class="text-base font-extrabold text-slate-900">Nuevo Cliente</h3>
+          <p class="text-[11px] text-slate-500">Contacto, presupuesto acordado y control de cuotas</p>
+        </div>
+        <button type="button" id="btn-close-client-modal" class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <!-- Modal Form Body -->
+      <form id="form-client" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5">
+        <input type="hidden" id="client-id">
+
+        <!-- Bloque 1: Datos de Contacto -->
+        <div class="space-y-3">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-violet-700 flex items-center gap-1.5">
+            <span>1.</span><span>Datos del Cliente</span>
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre completo / Razón Social *</label>
+              <input id="f-name" type="text" required class="w-full px-3 py-2.5 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-violet-500 outline-none" placeholder="Ej. Juan Pérez">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Negocio / Marca / Rubro</label>
+              <input id="f-business" type="text" class="w-full px-3 py-2.5 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-violet-500 outline-none" placeholder="Ej. ElectroFrío SRL">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Teléfono / WhatsApp</label>
+              <input id="f-phone" type="text" class="w-full px-3 py-2.5 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-violet-500 outline-none" placeholder="Ej. +54 9 3804 ...">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">DNI / CUIT</label>
+              <input id="f-dni" type="text" class="w-full px-3 py-2.5 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-violet-500 outline-none font-mono" placeholder="Ej. 20-34567890-1">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Email</label>
+              <input id="f-email" type="email" class="w-full px-3 py-2.5 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-violet-500 outline-none" placeholder="cliente@correo.com">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Ciudad / Provincia</label>
+              <input id="f-city" type="text" class="w-full px-3 py-2.5 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-violet-500 outline-none" placeholder="La Rioja, Argentina">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Domicilio</label>
+              <input id="f-address" type="text" class="w-full px-3 py-2.5 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-violet-500 outline-none" placeholder="Calle y número">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Estado del Cliente</label>
+              <select id="f-status" class="w-full px-3 py-2.5 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-violet-500 bg-white font-semibold">
+                <option value="activo">✅ Activo</option>
+                <option value="potencial">🟡 Potencial / Presupuestado</option>
+                <option value="moroso">🔴 Con atraso / Moroso</option>
+                <option value="inactivo">⚪ Inactivo / Pausado</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bloque 2: Plan de Cobro / Cuotas según Presupuesto -->
+        <div class="space-y-3 pt-4 border-t border-slate-200">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-emerald-700 flex items-center gap-1.5">
+            <span>2.</span><span>Plan de Pago / Presupuesto y Cuotas</span>
+          </h4>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Modalidad de Cobro</label>
+              <select id="f-billing-type" class="w-full px-3 py-2.5 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 bg-white font-semibold">
+                <option value="abono_mensual">🔄 Abono Mensual Recurrente</option>
+                <option value="cuotas_presupuesto">📋 Cuotas según Presupuesto</option>
+                <option value="pago_unico">💵 Pago Único / Saldo</option>
+                <option value="sin_plan">⏸️ Sin plan de cobro activo</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Moneda</label>
+              <select id="f-currency" class="w-full px-3 py-2.5 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 bg-white font-bold">
+                <option value="$">$ (ARS)</option>
+                <option value="USD $">USD $</option>
+                <option value="€">€ (EUR)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Servicio / Concepto del Presupuesto</label>
+              <input id="f-plan-name" type="text" class="w-full px-3 py-2.5 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none" placeholder="Ej. Ecommerce WhatsApp + Hosting">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Nº de Presupuesto (opcional)</label>
+              <input id="f-quote-ref" type="text" class="w-full px-3 py-2.5 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none font-mono" placeholder="Ej. 00005-00001601">
+            </div>
+          </div>
+
+          <!-- Numbers Row -->
+          <div id="billing-fields-box" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-3 bg-slate-50 rounded-2xl border border-slate-200">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Total Presup.</label>
+              <input id="f-quoted-total" type="number" min="0" step="100" value="0" class="w-full px-2.5 py-2 text-xs border border-slate-300 rounded-lg font-mono font-bold bg-white">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-emerald-700 mb-1">Valor Cuota / Mes</label>
+              <input id="f-installment-amount" type="number" min="0" step="100" value="0" class="w-full px-2.5 py-2 text-xs border border-emerald-300 rounded-lg font-mono font-bold text-emerald-800 bg-white">
+            </div>
+            <div id="wrap-total-installments">
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Total Cuotas</label>
+              <input id="f-total-installments" type="number" min="0" max="120" value="0" class="w-full px-2.5 py-2 text-xs border border-slate-300 rounded-lg font-mono font-bold bg-white">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Ya Pagadas</label>
+              <input id="f-paid-installments" type="number" min="0" max="1200" value="0" class="w-full px-2.5 py-2 text-xs border border-slate-300 rounded-lg font-mono font-bold bg-white">
+            </div>
+          </div>
+
+          <!-- Payment Dates & Next Installment -->
+          <div id="billing-dates-box" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Día de vencimiento (1-31)</label>
+              <input id="f-due-day" type="number" min="1" max="31" value="10" class="w-full px-3 py-2.5 text-xs border border-slate-300 rounded-xl font-mono font-bold">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Última fecha que pagó</label>
+              <input id="f-last-payment-date" type="date" class="w-full px-3 py-2.5 text-xs border border-slate-300 rounded-xl">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Próxima fecha a pagar</label>
+              <input id="f-next-due-date" type="date" class="w-full px-3 py-2.5 text-xs border border-violet-300 rounded-xl bg-violet-50/40 font-semibold">
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Cuota / Período que debe pagar</label>
+              <input id="f-next-installment-label" type="text" class="w-full px-3 py-2.5 text-xs border border-slate-300 rounded-xl" placeholder="Ej. Cuota 2 de 3 o Abono Enero 2027 (se calcula solo si lo dejás vacío)">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Último monto pagado</label>
+              <input id="f-last-payment-amount" type="number" min="0" step="100" value="0" class="w-full px-3 py-2.5 text-xs border border-slate-300 rounded-xl font-mono">
+            </div>
+          </div>
+        </div>
+
+        <!-- Bloque 3: Notas -->
+        <div class="pt-3 border-t border-slate-200">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Observaciones / Acuerdos</label>
+          <textarea id="f-notes" rows="2" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-violet-500 outline-none" placeholder="Ej. Pagó 50% de seña al inicio, paga el resto al publicar la web..."></textarea>
+        </div>
+
+        <!-- Modal Footer inside form -->
+        <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-100 sticky bottom-0 bg-white pb-1">
+          <button type="button" id="btn-delete-client" class="hidden px-3 py-2.5 rounded-xl text-xs font-bold text-red-600 hover:bg-red-50 border border-red-200 transition">
+            🗑️ Eliminar
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" id="btn-cancel-client" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">Cancelar</button>
+            <button type="submit" id="btn-submit-client" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-violet-600 hover:bg-violet-500 text-white shadow transition">Guardar Cliente</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Registrar Pago Rápido -->
+  <div id="modal-payment" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-lg max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden animate-fade-in">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-emerald-50/70">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">✓ Registrar Pago</h3>
+          <p id="pay-modal-client-name" class="text-xs font-semibold text-emerald-700">Cliente</p>
+        </div>
+        <button type="button" id="btn-close-payment-modal" class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <form id="form-payment" class="p-4 sm:p-5 space-y-4 overflow-y-auto">
+        <input type="hidden" id="pay-client-id">
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Fecha en que pagó *</label>
+            <input id="pay-date" type="date" required class="w-full px-3 py-2.5 text-xs border border-slate-300 rounded-xl font-semibold">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Monto recibido *</label>
+            <div class="flex gap-1.5">
+              <select id="pay-currency" class="px-2 py-2.5 text-xs font-bold border border-slate-300 rounded-xl bg-slate-50">
+                <option value="$">$</option>
+                <option value="USD $">USD $</option>
+                <option value="€">€</option>
+              </select>
+              <input id="pay-amount" type="number" min="1" step="any" required class="flex-1 px-3 py-2.5 text-xs border border-emerald-300 rounded-xl font-mono font-bold text-emerald-800">
+            </div>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Cuota / Período que paga *</label>
+            <input id="pay-label" type="text" required class="w-full px-3 py-2.5 text-xs border border-slate-300 rounded-xl font-semibold" placeholder="Ej. Cuota 2 de 3 / Abono Diciembre 2026">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Medio de Pago</label>
+            <select id="pay-method" class="w-full px-3 py-2.5 text-xs border border-slate-300 rounded-xl bg-white">
+              <option value="Transferencia Bancaria">Transferencia Bancaria</option>
+              <option value="Mercado Pago">Mercado Pago</option>
+              <option value="Efectivo">Efectivo</option>
+              <option value="Tarjeta">Tarjeta</option>
+              <option value="USDT / Cripto">USDT / Cripto</option>
+              <option value="Otro">Otro</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Próximo vencimiento</label>
+            <input id="pay-next-due" type="date" class="w-full px-3 py-2.5 text-xs border border-slate-300 rounded-xl">
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Notas del pago (opcional)</label>
+            <input id="pay-notes" type="text" class="w-full px-3 py-2.5 text-xs border border-slate-300 rounded-xl" placeholder="Ej. Comprobante BNA #1234">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-slate-100">
+          <button type="submit" data-mode="save" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow transition">
+            ✓ Guardar Pago
+          </button>
+          <button type="button" id="btn-save-payment-and-receipt" class="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow transition">
+            🧾 Guardar y Emitir Recibo
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Historial de Pagos de un Cliente -->
+  <div id="modal-client-history" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-lg max-h-[88vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden animate-fade-in">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">Historial de Pagos</h3>
+          <p id="history-modal-client-name" class="text-xs text-slate-500">Cliente</p>
+        </div>
+        <button type="button" id="btn-close-history-modal" class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center font-bold">✕</button>
+      </div>
+      <div id="history-modal-body" class="p-4 overflow-y-auto space-y-2.5 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed bottom-20 sm:bottom-5 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script src="js/mobile-nav.js"></script>
+  <script type="module" src="js/firebase-service.js"></script>
+  <script type="module" src="js/clientes.js"></script>
+</body>
+</html>

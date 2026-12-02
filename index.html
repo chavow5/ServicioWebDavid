@@ -41,44 +41,49 @@
   <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30 no-print">
     <div class="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8">
       
-      <!-- Top Row: Brand & Quick Action Buttons (Always fits smoothly on mobile) -->
-      <div class="h-13 sm:h-16 flex items-center justify-between gap-1.5 sm:gap-2">
-        <!-- Brand / Logo -->
-        <div class="flex items-center space-x-2 sm:space-x-3 min-w-0">
-          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-sky-400 font-bold text-base sm:text-lg flex-shrink-0">
-            P
-          </div>
-          <div class="min-w-0">
-            <h1 class="text-sm sm:text-base font-bold leading-tight tracking-tight flex items-center gap-1.5 truncate">
-              <span>Presupuestos</span>
-              <span class="hidden md:inline-block text-[10px] font-medium px-1.5 py-0.5 bg-sky-500/20 text-sky-300 rounded-full border border-sky-500/30">Freelance</span>
-            </h1>
-            <p class="text-[11px] text-slate-400 leading-none mt-0.5 truncate hidden sm:block">David Ramirez • Web Developer</p>
-          </div>
+      <!-- Top Row: Mobile Hamburger / Desktop Switcher & Quick Action Buttons -->
+      <div class="h-14 sm:h-16 flex items-center justify-between gap-1.5 sm:gap-2">
+        <!-- Mobile Left: Hamburger + Section Name (Hidden on Desktop web) -->
+        <div class="flex lg:hidden items-center gap-2 min-w-0">
+          <button id="btn-mobile-menu" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobile-nav-drawer"
+            class="w-9 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 flex items-center justify-center flex-shrink-0 transition active:scale-95">
+            <svg data-menu-icon="open" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            <svg data-menu-icon="close" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+          <span class="text-sm font-bold tracking-tight truncate">Presupuestos</span>
         </div>
 
-        <!-- Navigation Switcher for Desktop (hidden on mobile) -->
-        <div class="hidden md:flex items-center bg-slate-800 p-1 rounded-xl border border-slate-700/80 flex-shrink-0">
-          <a href="servicios.html" class="px-2.5 py-1 text-xs font-semibold rounded-lg text-slate-300 hover:text-white transition flex items-center gap-1.5" title="Ir a Catálogo de Servicios">
+        <!-- Navigation Switcher for Desktop -->
+        <div class="hidden lg:flex items-center bg-slate-800 p-1 rounded-xl border border-slate-700/80 flex-shrink-0">
+          <a href="servicios.html" class="px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-300 hover:text-white transition flex items-center gap-1.5" title="Ir a Catálogo de Servicios">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
             <span>Servicios</span>
           </a>
-          <a href="index.html" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-sky-600 text-white shadow-sm flex items-center gap-1.5 transition" title="Generador de Presupuestos (Activo)">
+          <a href="index.html" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-sky-600 text-white shadow-sm flex items-center gap-1.5 transition" title="Generador de Presupuestos (Activo)">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
             <span>Presupuestos</span>
           </a>
-          <a href="contrato.html" class="px-2.5 py-1 text-xs font-semibold rounded-lg text-slate-300 hover:text-white transition flex items-center gap-1.5" title="Ir a Contratos de Servicios">
+          <a href="contrato.html" class="px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-300 hover:text-white transition flex items-center gap-1.5" title="Ir a Contratos de Servicios">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
             <span>Contratos</span>
           </a>
-          <a href="recibo.html" class="px-2.5 py-1 text-xs font-semibold rounded-lg text-slate-300 hover:text-white transition flex items-center gap-1.5" title="Ir a Recibos de Pago">
+          <a href="recibo.html" class="px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-300 hover:text-white transition flex items-center gap-1.5" title="Ir a Recibos de Pago">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg>
             <span>Recibos</span>
+          </a>
+          <a href="clientes.html" class="px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-300 hover:text-white transition flex items-center gap-1.5" title="Clientes y Cobros (Firebase)">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            <span>Clientes</span>
+          </a>
+          <a href="proyectos.html" class="px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-300 hover:text-white transition flex items-center gap-1.5" title="Proyectos Web Realizados">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
+            <span>Proyectos</span>
           </a>
         </div>
 
         <!-- Quick Action Buttons -->
-        <div class="flex items-center gap-1 sm:gap-2 flex-shrink-0">
+        <div class="flex items-center gap-1 sm:gap-1.5 flex-shrink-0">
+          <div id="firebase-auth-header"></div>
           <!-- New Quote Button -->
           <button id="btn-new-quote" class="inline-flex items-center justify-center p-2 sm:px-3 sm:py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 hover:text-white border border-slate-700 transition" title="Crear un presupuesto nuevo en blanco">
             <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
@@ -107,33 +112,44 @@
         </div>
       </div>
 
-      <!-- Mobile Document Switcher: 4 columns, full width (md:hidden) -->
-      <div class="md:hidden pb-2 pt-0.5 border-t border-slate-800/80">
-        <div class="grid grid-cols-4 gap-1 bg-slate-950/70 p-1 rounded-xl border border-slate-800 text-center">
-          <a href="servicios.html" class="py-1 px-1 text-[11px] font-semibold rounded-lg text-slate-300 hover:text-white transition flex items-center justify-center gap-1">
-            <svg class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
-            <span>Servicios</span>
-          </a>
-          <a href="index.html" class="py-1 px-1 text-[11px] font-bold rounded-lg bg-sky-600 text-white shadow-sm flex items-center justify-center gap-1">
-            <svg class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-            <span>Presup.</span>
-          </a>
-          <a href="contrato.html" class="py-1 px-1 text-[11px] font-semibold rounded-lg text-slate-300 hover:text-white transition flex items-center justify-center gap-1">
-            <svg class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-            <span>Contratos</span>
-          </a>
-          <a href="recibo.html" class="py-1 px-1 text-[11px] font-semibold rounded-lg text-slate-300 hover:text-white transition flex items-center justify-center gap-1">
-            <svg class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg>
-            <span>Recibos</span>
-          </a>
+    </div>
+
+    <!-- Mobile Hamburger Navigation Drawer -->
+    <div id="mobile-nav-drawer" class="hidden lg:hidden border-t border-slate-800 bg-slate-900 shadow-2xl">
+      <div class="max-w-7xl mx-auto px-3 py-3 space-y-1">
+        <a href="servicios.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition">
+          <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+          <span>Servicios</span>
+        </a>
+        <a href="index.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold bg-sky-600 text-white shadow-sm">
+          <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          <span>Presupuestos</span>
+        </a>
+        <a href="contrato.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition">
+          <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+          <span>Contratos</span>
+        </a>
+        <a href="recibo.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition">
+          <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg>
+          <span>Recibos</span>
+        </a>
+        <a href="clientes.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition">
+          <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span>Clientes</span>
+        </a>
+        <a href="proyectos.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition">
+          <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
+          <span>Proyectos</span>
+        </a>
+        <div class="pt-2 mt-1 border-t border-slate-800 px-3 text-[11px] text-slate-400">
+          David Ramirez • Web Developer
         </div>
       </div>
-
     </div>
   </header>
 
   <!-- Mobile View Selector Tabs (Visible on screens < lg) -->
-  <nav aria-label="Selector de vista móvil" class="lg:hidden bg-white/95 backdrop-blur-md border-b border-slate-200 px-3 py-2 flex items-center justify-center gap-2 sticky top-[88px] md:top-16 z-20 no-print shadow-sm">
+  <nav aria-label="Selector de vista móvil" class="lg:hidden bg-white/95 backdrop-blur-md border-b border-slate-200 px-3 py-2 flex items-center justify-center gap-2 sticky top-14 sm:top-16 z-20 no-print shadow-sm">
     <button id="tab-btn-editor" type="button" class="flex-1 py-2 px-3 text-xs font-bold rounded-lg bg-sky-50 text-sky-700 border border-sky-200 shadow-sm transition text-center flex items-center justify-center gap-1.5">
       <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
       <span>Formulario</span>
@@ -207,7 +223,7 @@
               </div>
               <div>
                 <label class="block text-xs font-medium text-slate-600 mb-1">Texto del encabezado del presupuesto</label>
-                <input type="text" id="input-issuer-document-label" value="Servicios Profesionales Freelance" class="w-full text-xs px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none" placeholder="Servicios Profesionales Freelance">
+                <input type="text" id="input-issuer-document-label" value="Presupuesto de Desarrollo Web" class="w-full text-xs px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none" placeholder="Presupuesto de Desarrollo Web">
               </div>
               <div>
                 <label class="block text-xs font-medium text-slate-600 mb-1">Teléfono / WhatsApp</label>
@@ -258,7 +274,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label class="block text-xs font-medium text-slate-600 mb-1">Nº Comprobante</label>
-              <input type="text" id="input-quote-number" value="00005-00001601" class="w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 font-mono font-semibold" placeholder="00001-00000001">
+              <input type="text" id="input-quote-number" value="12-100" class="w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 font-mono font-semibold" placeholder="12-100">
             </div>
             <div>
               <label class="block text-xs font-medium text-slate-600 mb-1">Fecha Emisión</label>
@@ -273,6 +289,7 @@
           <!-- Datos del cliente -->
           <div class="space-y-2.5 pt-2 border-t border-slate-100">
             <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Datos del Cliente</h4>
+            <div id="firebase-client-bar"></div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
                 <label class="block text-[11px] font-medium text-slate-600 mb-0.5">Señor/es (Cliente / Empresa)</label>
@@ -391,6 +408,10 @@
               <input type="checkbox" id="check-show-advance" checked class="rounded text-sky-600 focus:ring-sky-500">
               <span>Mostrar desglose de Seña/Anticipo y Saldo en el comprobante</span>
             </label>
+            <label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+              <input type="checkbox" id="check-show-signature" checked class="rounded text-sky-600 focus:ring-sky-500">
+              <span>Incluir firma del emisor en el presupuesto</span>
+            </label>
           </div>
         </div>
 
@@ -477,14 +498,14 @@
                       <div>
                         <h2 class="text-xl font-black tracking-wider uppercase text-black">PRESUPUESTO</h2>
                         <p class="text-sm font-mono font-bold text-black mt-0.5">
-                          <span id="view-quote-number">Nº 00005-00001601</span>
+                          <span id="view-quote-number">Nº 12-100</span>
                         </p>
                         <p class="text-xs font-bold text-black mt-1">
                           FECHA: <span id="view-quote-date" class="font-mono">14/09/2026</span>
                         </p>
                       </div>
                       <div class="text-[10px] text-slate-700 space-y-0.5 mt-2">
-                        <p id="view-issuer-document-label" class="font-semibold">SERVICIOS PROFESIONALES FREELANCE</p>
+                        <p id="view-issuer-document-label" class="font-semibold uppercase">PRESUPUESTO DE DESARROLLO WEB</p>
                         <p>VALIDEZ HASTA: <span id="view-quote-due-date" class="font-mono font-bold text-black">29/09/2026</span></p>
                       </div>
                     </div>
@@ -603,8 +624,21 @@
 
                   </div>
 
+                  <!-- Signature Box -->
+                  <div id="view-quote-signature-box" class="flex justify-end pt-2">
+                    <div class="w-64 text-center font-sans">
+                      <div class="h-14 flex items-end justify-center pb-0.5">
+                        <img src="assets/firma.png" alt="Firma de David Ramirez" class="max-h-14 max-w-[190px] object-contain pointer-events-none select-none -mb-1">
+                      </div>
+                      <div class="border-t border-black pt-1">
+                        <p id="view-sig-issuer-name" class="font-bold text-[11px] uppercase text-black">DAVID RAMIREZ</p>
+                        <p id="view-sig-issuer-subtitle" class="text-[10px] text-slate-600 font-semibold">Web Developer</p>
+                      </div>
+                    </div>
+                  </div>
+
                   <!-- Document Watermark / Bottom Credit -->
-                  <div class="mt-4 text-center text-[9px] text-slate-500 uppercase tracking-widest font-mono">
+                  <div class="mt-3 text-center text-[9px] text-slate-500 uppercase tracking-widest font-mono">
                     Presupuesto Comercial • David Ramirez • https://davidramirezweb.vercel.app/
                   </div>
 
@@ -719,7 +753,10 @@
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none no-print"></div>
 
   <!-- Services Data & App Script -->
+  <script src="js/doc-numbering.js"></script>
   <script src="js/servicios-data.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/mobile-nav.js"></script>
+  <script type="module" src="js/firebase-bridge.js"></script>
 </body>
 </html>

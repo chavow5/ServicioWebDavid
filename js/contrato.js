@@ -29,11 +29,26 @@ const DEFAULT_ISSUER = {
   invertLogo: true
 };
 
+function getContractTodayLocal() {
+  if (window.DocNumbering) return window.DocNumbering.getLocalTodayYmd();
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function getInitialContractNumber(dateYmd) {
+  const histNums = getSavedContracts().map(c => c.number);
+  if (window.DocNumbering) {
+    return window.DocNumbering.getNextNumber('contrato', dateYmd || getContractTodayLocal(), histNums);
+  }
+  const m = String(new Date().getMonth() + 1).padStart(2, '0');
+  return `${m}-100`;
+}
+
 // Default Contract Template
 const DEFAULT_CONTRACT = {
   id: 'contract_' + Date.now(),
-  number: 'CONTR-2026-001',
-  date: new Date().toISOString().split('T')[0],
+  number: getInitialContractNumber(),
+  date: getContractTodayLocal(),
   city: 'La Rioja',
   currency: '$',
   projectUrl: 'Sitio Web Comercial • https://davidramirezweb.vercel.app/',
@@ -45,7 +60,7 @@ const DEFAULT_CONTRACT = {
   cancelDays: 30,
   buyoutMonths: 3,
   includeSignatures: true,
-  signatureMode: 'dev', // 'dev' (solo emisor/desarrollador) | 'both' (ambos)
+  signatureMode: 'both', // 'dev' (solo emisor/desarrollador) | 'both' (ambos)
   client: {
     name: '',
     dni: '',
@@ -283,9 +298,24 @@ function loadSavedContract() {
   setVal('input-client-email', contractState.client?.email || '');
   setVal('input-client-city', contractState.client?.city || '');
 
+  // Asegurar fecha de hoy y formato mensual corto MM-100 / MM-101
+  const todayLocal = getContractTodayLocal();
+  if (!contractState._loadedFromHistory) {
+    contractState.date = todayLocal;
+    if (window.DocNumbering) {
+      const histNums = getSavedContracts().map(c => c.number);
+      contractState.number = window.DocNumbering.ensureCurrentMonthNumber(
+        'contrato',
+        contractState.number,
+        contractState.date,
+        histNums
+      );
+    }
+  }
+
   // Populate contract inputs
-  setVal('input-contract-number', contractState.number || 'CONTR-2026-001');
-  setVal('input-contract-date', contractState.date || new Date().toISOString().split('T')[0]);
+  setVal('input-contract-number', contractState.number || getInitialContractNumber(contractState.date));
+  setVal('input-contract-date', contractState.date || todayLocal);
   setVal('input-project-url', contractState.projectUrl || '');
   setVal('select-contract-currency', contractState.currency || '$');
   setVal('input-monthly-fee', contractState.monthlyFee || 45000);
@@ -299,7 +329,10 @@ function loadSavedContract() {
   setVal('select-contract-line-height', contractState.lineHeight || '1.35');
 
   setChecked('check-contract-signatures', contractState.includeSignatures !== false);
-  const sigMode = contractState.signatureMode || 'dev';
+  if (!contractState._sigModeExplicit && contractState.signatureMode === 'dev') {
+    contractState.signatureMode = 'both';
+  }
+  const sigMode = contractState.signatureMode || 'both';
   const radioSig = document.querySelector(`input[name="radio-contract-sig"][value="${sigMode}"]`);
   if (radioSig) radioSig.checked = true;
   const boxSigMode = document.getElementById('box-contract-sig-mode');
@@ -372,7 +405,7 @@ function renderContract() {
   });
 
   // Contract Number & Dates
-  setElText('contract-view-number', contractState.number || 'CONTR-2026-001');
+  setElText('contract-view-number', contractState.number || getInitialContractNumber(contractState.date));
   setElText('contract-view-date-short', formatDate(contractState.date));
 
   // Intro Paragraph: "En [ciudad], a [fecha], entre [Tu nombre], DNI/CUIT [] y [Nombre del cliente], DNI/CUIT []"
@@ -414,7 +447,7 @@ function renderContract() {
   const sigClientCol = document.getElementById('contract-view-sig-client-col');
   const closingEl = document.getElementById('contract-view-closing');
 
-  const sigMode = contractState.signatureMode || 'dev';
+  const sigMode = contractState.signatureMode || 'both';
 
   if (sigBox) {
     if (contractState.includeSignatures) {
@@ -775,6 +808,7 @@ function setupEventListeners() {
   document.querySelectorAll('input[name="radio-contract-sig"]').forEach(radio => {
     radio.addEventListener('change', (e) => {
       contractState.signatureMode = e.target.value;
+      contractState._sigModeExplicit = true;
       renderContract();
       autoSaveDraft();
     });
@@ -871,20 +905,22 @@ function triggerPrint() {
 // -------------------------------------------------------------
 function createNewContract() {
   if (confirm('¿Deseas iniciar un nuevo contrato de servicios web? Se generará un nuevo número correlativo.')) {
-    const currentNum = contractState.number || 'CONTR-2026-001';
-    let nextNum = 'CONTR-2026-002';
-    const match = currentNum.match(/^(.*?)(\d+)$/);
-    if (match) {
-      const prefix = match[1];
-      const seq = (parseInt(match[2], 10) + 1).toString().padStart(match[2].length, '0');
-      nextNum = `${prefix}${seq}`;
+    const todayLocal = getContractTodayLocal();
+    if (window.DocNumbering && contractState.number) {
+      window.DocNumbering.commitUsedNumber('contrato', contractState.number, contractState.date || todayLocal);
     }
+    const histNums = getSavedContracts().map(c => c.number);
+    if (contractState.number) histNums.push(contractState.number);
+    const nextNum = window.DocNumbering
+      ? window.DocNumbering.getNextNumber('contrato', todayLocal, histNums)
+      : getInitialContractNumber(todayLocal);
 
     contractState = {
       ...DEFAULT_CONTRACT,
       id: 'contract_' + Date.now(),
       number: nextNum,
-      date: new Date().toISOString().split('T')[0],
+      date: todayLocal,
+      _loadedFromHistory: false,
       client: {
         name: '',
         dni: '',
@@ -894,6 +930,7 @@ function createNewContract() {
       }
     };
 
+    autoSaveDraft();
     loadSavedContract();
     renderContract();
     showToast('Nuevo contrato iniciado con Nº ' + nextNum, 'success');
@@ -945,6 +982,9 @@ function saveCurrentContract() {
   }
 
   saveContractsList(list);
+  if (window.DocNumbering && contractState.number) {
+    window.DocNumbering.commitUsedNumber('contrato', contractState.number, contractState.date);
+  }
   if (isHistoryUnlocked) renderHistoryList();
 }
 
@@ -1130,6 +1170,8 @@ function renderHistoryList(filterQuery = '') {
       const target = allContracts.find(c => c.id === contractId);
       if (target) {
         contractState = JSON.parse(JSON.stringify(target));
+        contractState._loadedFromHistory = true;
+        autoSaveDraft();
         loadSavedContract();
         renderContract();
         document.getElementById('modal-history').classList.add('hidden');
