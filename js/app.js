@@ -113,6 +113,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   renderAll();
+  renderBaseItemsChips();
   updateHistoryBadge();
   switchMobileTab('editor');
   setTimeout(updatePreviewScale, 100);
@@ -693,6 +694,7 @@ function setupEventListeners() {
   if (selCurrency) {
     selCurrency.addEventListener('change', (e) => {
       quoteState.currency = e.target.value;
+      renderBaseItemsChips();
       renderItemsTable();
       renderTotals();
       autoSaveDraft();
@@ -842,19 +844,100 @@ function setupEventListeners() {
     });
   });
 
-  // Apply service pack to quote
+  // Apply service pack to quote (with technical breakdown using David's editable base items)
   window.applyServiceToQuote = function(serviceId, mode = 'monthly') {
     if (!window.ServiciosData) return;
     const service = window.ServiciosData.getById(serviceId);
     if (!service) return;
 
     const isUsd = (quoteState.currency === 'USD $');
+    const getBase = (id) => window.ServiciosData.getBaseItemById ? window.ServiciosData.getBaseItemById(id) : null;
+    const basePrice = (item) => (!item ? 0 : (isUsd ? (Number(item.priceUsd) || 0) : (Number(item.price) || 0)));
+
+    const webBreakdownIds = ['landing-page', 'catalogo-digital', 'ecommerce-whatsapp', 'software-personalizado'];
+    const useTechBreakdown = webBreakdownIds.includes(service.id);
+
+    const buildTechnicalSetupItems = (targetTotal, includeProdDeploy) => {
+      const cfgItem = getBase('config-carpetas');
+      const devDeployItem = getBase('deploy-prueba');
+      const dbItem = service.id === 'software-personalizado' ? getBase('base-datos-firebase') : null;
+      const prodItem = includeProdDeploy ? getBase('deploy-produccion-ssl') : null;
+
+      const items = [];
+      let baseSum = 0;
+      const now = Date.now();
+
+      if (cfgItem) {
+        const p = basePrice(cfgItem);
+        baseSum += p;
+        items.push({
+          id: now,
+          description: cfgItem.name,
+          observations: cfgItem.observations || '',
+          quantity: 1,
+          unitPrice: p,
+          discount: 0
+        });
+      }
+
+      if (devDeployItem) {
+        const p = basePrice(devDeployItem);
+        baseSum += p;
+        items.push({
+          id: now + 1,
+          description: devDeployItem.name,
+          observations: devDeployItem.observations || '',
+          quantity: 1,
+          unitPrice: p,
+          discount: 0
+        });
+      }
+
+      if (dbItem) {
+        const p = basePrice(dbItem);
+        baseSum += p;
+        items.push({
+          id: now + 2,
+          description: dbItem.name,
+          observations: dbItem.observations || '',
+          quantity: 1,
+          unitPrice: p,
+          discount: 0
+        });
+      }
+
+      const prodCost = prodItem ? basePrice(prodItem) : 0;
+      const mainDevCost = Math.max(0, targetTotal - baseSum - prodCost);
+
+      items.push({
+        id: now + 3,
+        description: `Desarrollo y maquetación responsive: ${service.name}`,
+        observations: service.shortDesc || '',
+        quantity: 1,
+        unitPrice: mainDevCost,
+        discount: 0
+      });
+
+      if (prodItem) {
+        items.push({
+          id: now + 4,
+          description: prodItem.name,
+          observations: prodItem.observations || '',
+          quantity: 1,
+          unitPrice: prodCost,
+          discount: 0
+        });
+      }
+
+      return items;
+    };
 
     if (service.id === 'hosting-ssl') {
       quoteState.items = [
         {
           id: Date.now(),
           description: 'Hosting Cloud Administrado de Alta Velocidad + Certificado SSL Oficial (HTTPS)',
+          observations: 'Alojamiento cloud de alta disponibilidad, candado HTTPS y monitoreo continuo.',
           quantity: 1,
           unitPrice: isUsd ? 20 : service.monthlyPrice,
           discount: 0
@@ -862,29 +945,36 @@ function setupEventListeners() {
       ];
       quoteState.notes = 'Servicio oficial de Hosting Cloud Administrado y Certificado de Seguridad SSL Oficial (Tarifa oficial: 20 USD mensuales).';
     } else if (mode === 'monthly') {
-      // Modelo Principal de David: Subida + Abono Mensual
-      quoteState.items = [
-        {
-          id: Date.now(),
-          description: `Subida de Proyecto: ${service.name} (Diseño, maquetación y carga inicial)`,
-          quantity: 1,
-          unitPrice: isUsd ? service.setupPriceUsd : service.setupPrice,
-          discount: 0
-        },
-        {
-          id: Date.now() + 1,
-          description: `Abono Mensual: ${service.name} (Hosting Cloud, Certificado SSL y Mantenimiento)`,
-          quantity: 1,
-          unitPrice: isUsd ? service.monthlyPriceUsd : service.monthlyPrice,
-          discount: 0
-        }
-      ];
-      quoteState.notes = service.notesQuote || `Modalidad: Subida de proyecto (pago inicial) + Abono mensual recurrente. Incluye hosting cloud, certificado SSL (20 USD) y soporte continuo. Plazo de entrega estimado: ${service.deliveryDays}.`;
+      const setupTarget = isUsd ? service.setupPriceUsd : service.setupPrice;
+      const monthlyTarget = isUsd ? service.monthlyPriceUsd : service.monthlyPrice;
+      const setupItems = useTechBreakdown
+        ? buildTechnicalSetupItems(setupTarget, false)
+        : [
+            {
+              id: Date.now(),
+              description: `Subida de Proyecto: ${service.name} (Diseño, configuración y carga inicial)`,
+              observations: service.shortDesc || '',
+              quantity: 1,
+              unitPrice: setupTarget,
+              discount: 0
+            }
+          ];
+      setupItems.push({
+        id: Date.now() + 10,
+        description: `Abono Mensual: ${service.name} (Hosting Cloud, Certificado SSL y Mantenimiento)`,
+        observations: service.hostingText || 'Incluye hosting cloud, certificado SSL oficial y soporte técnico.',
+        quantity: 1,
+        unitPrice: monthlyTarget,
+        discount: 0
+      });
+      quoteState.items = setupItems;
+      quoteState.notes = service.notesQuote || `Modalidad: Subida de proyecto (pago inicial) + Abono mensual recurrente. Incluye link de prueba previo al lanzamiento, hosting cloud, certificado SSL (20 USD) y soporte continuo. Plazo estimado: ${service.deliveryDays}.`;
     } else if (mode === 'monthly-only') {
       quoteState.items = [
         {
           id: Date.now(),
           description: `Abono Mensual: ${service.name} (Hosting Cloud, Certificado SSL y Mantenimiento)`,
+          observations: service.hostingText || '',
           quantity: 1,
           unitPrice: isUsd ? service.monthlyPriceUsd : service.monthlyPrice,
           discount: 0
@@ -892,36 +982,47 @@ function setupEventListeners() {
       ];
       quoteState.notes = `Abono mensual de servicio web. Cobro del 1 al 10 de cada mes por transferencia bancaria. Incluye hosting y soporte continuo.`;
     } else if (mode === 'setup-only') {
-      quoteState.items = [
-        {
-          id: Date.now(),
-          description: `Subida de Proyecto: ${service.name} (Diseño, maquetación y puesta en marcha)`,
-          quantity: 1,
-          unitPrice: isUsd ? service.setupPriceUsd : service.setupPrice,
-          discount: 0
-        }
-      ];
-      quoteState.notes = `Subida y puesta en marcha de proyecto. Plazo de entrega estimado: ${service.deliveryDays}. 50% anticipo al iniciar y 50% contra entrega.`;
+      const setupTarget = isUsd ? service.setupPriceUsd : service.setupPrice;
+      quoteState.items = useTechBreakdown
+        ? buildTechnicalSetupItems(setupTarget, false)
+        : [
+            {
+              id: Date.now(),
+              description: `Subida de Proyecto: ${service.name} (Diseño, configuración y puesta en marcha)`,
+              observations: service.shortDesc || '',
+              quantity: 1,
+              unitPrice: setupTarget,
+              discount: 0
+            }
+          ];
+      quoteState.notes = `Subida y puesta en marcha de proyecto con link de prueba previo a publicación. Plazo de entrega estimado: ${service.deliveryDays}. 50% anticipo al iniciar y 50% contra entrega.`;
     } else if (mode === 'full') {
-      quoteState.items = [
-        {
-          id: Date.now(),
-          description: `Desarrollo Integral Llave en Mano: ${service.name}`,
-          quantity: 1,
-          unitPrice: isUsd ? service.fullPriceUsd : service.fullPrice,
-          discount: 0
-        }
-      ];
-      quoteState.notes = `Desarrollo completo llave en mano. Plazo de entrega estimado: ${service.deliveryDays}. 50% de anticipo para inicio y 50% contra entrega final.`;
+      const fullTarget = isUsd ? service.fullPriceUsd : service.fullPrice;
+      quoteState.items = useTechBreakdown
+        ? buildTechnicalSetupItems(fullTarget, true)
+        : [
+            {
+              id: Date.now(),
+              description: `Desarrollo Integral Llave en Mano: ${service.name}`,
+              observations: service.shortDesc || '',
+              quantity: 1,
+              unitPrice: fullTarget,
+              discount: 0
+            }
+          ];
+      quoteState.notes = `Desarrollo completo llave en mano (incluye arquitectura inicial, link de prueba online y deploy final). Plazo de entrega estimado: ${service.deliveryDays}. 50% de anticipo para inicio y 50% contra entrega final.`;
     }
 
     const notesEl = document.getElementById('input-quote-notes');
     if (notesEl) notesEl.value = quoteState.notes;
     renderItemsTable();
     renderTotals();
-    saveCurrentDraft();
-    showToast(`Plantilla "${service.name}" aplicada correctamente`, 'info');
+    autoSaveDraft();
+    showToast(`Plantilla "${service.name}" aplicada con desglose base`, 'info');
   };
+
+  // Base Development Items (append 1-click chips + quick price editor modal)
+  setupBaseItemsModal();
 
   // Dynamic Item List Delegation
   const editorContainer = document.getElementById('items-editor-container');
@@ -1369,4 +1470,188 @@ function escapeHtml(str) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#039;');
+}
+
+// -------------------------------------------------------------
+// Base Development Items (1-Click Append & Editable Base Prices)
+// -------------------------------------------------------------
+function formatShortChipPrice(val, isUsd) {
+  const n = Number(val) || 0;
+  if (isUsd) return `USD ${n}`;
+  if (n >= 1000 && n % 1000 === 0) return `$${n / 1000}k`;
+  return `$${new Intl.NumberFormat('es-AR').format(n)}`;
+}
+
+function renderBaseItemsChips() {
+  const container = document.getElementById('base-items-chips');
+  if (!container || !window.ServiciosData?.getBaseItems) return;
+
+  const isUsd = (quoteState.currency === 'USD $');
+  const items = window.ServiciosData.getBaseItems();
+
+  const packIds = ['config-carpetas', 'deploy-prueba', 'deploy-produccion-ssl'];
+  const packSum = packIds.reduce((sum, id) => {
+    const it = items.find(x => x.id === id);
+    return sum + (it ? (isUsd ? (Number(it.priceUsd) || 0) : (Number(it.price) || 0)) : 0);
+  }, 0);
+
+  const packBtnHtml = `
+    <button type="button" data-base-pack="arranque"
+      class="px-2.5 py-1 bg-amber-600 hover:bg-amber-500 text-white rounded-lg font-bold whitespace-nowrap transition flex items-center gap-1 shadow-xs"
+      title="Suma: Configuración de carpetas + Deploy/Link de prueba + Deploy Producción y SSL">
+      <span>🧱</span>
+      <span>+ Pack Base (${formatShortChipPrice(packSum, isUsd)})</span>
+    </button>
+  `;
+
+  const chipsHtml = items.map(item => {
+    const p = isUsd ? item.priceUsd : item.price;
+    return `
+      <button type="button" data-base-id="${escapeHtml(item.id)}"
+        class="px-2 py-1 bg-white hover:bg-amber-100/70 text-slate-700 hover:text-amber-950 rounded-lg border border-amber-200/90 hover:border-amber-400 font-medium whitespace-nowrap transition flex items-center gap-1"
+        title="${escapeHtml(item.name)} — ${escapeHtml(item.observations || '')}">
+        <span>${item.icon || '🧱'}</span>
+        <span>+ ${escapeHtml(item.shortLabel || item.name)}</span>
+        <span class="font-mono text-[10px] font-bold text-amber-800 bg-amber-100/80 px-1 rounded">${formatShortChipPrice(p, isUsd)}</span>
+      </button>
+    `;
+  }).join('');
+
+  container.innerHTML = packBtnHtml + chipsHtml;
+
+  container.querySelectorAll('button[data-base-id]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const item = window.ServiciosData.getBaseItemById(btn.dataset.baseId);
+      if (item) appendBaseItemsToQuote([item]);
+    });
+  });
+
+  const packBtn = container.querySelector('button[data-base-pack="arranque"]');
+  if (packBtn) {
+    packBtn.addEventListener('click', () => {
+      const packItems = packIds
+        .map(id => window.ServiciosData.getBaseItemById(id))
+        .filter(Boolean);
+      if (packItems.length) appendBaseItemsToQuote(packItems, 'Pack Base Completo agregado');
+    });
+  }
+}
+
+function appendBaseItemsToQuote(baseItems, customToast) {
+  if (!Array.isArray(baseItems) || baseItems.length === 0) return;
+  const isUsd = (quoteState.currency === 'USD $');
+
+  // Si solo hay un ítem vacío en blanco ($0), reemplazarlo para no dejar fila vacía arriba
+  if (
+    quoteState.items.length === 1 &&
+    !(quoteState.items[0].description || '').trim() &&
+    (Number(quoteState.items[0].unitPrice) || 0) === 0
+  ) {
+    quoteState.items = [];
+  }
+
+  const baseTs = Date.now();
+  baseItems.forEach((b, idx) => {
+    quoteState.items.push({
+      id: baseTs + idx,
+      description: b.name,
+      observations: b.observations || '',
+      quantity: 1,
+      unitPrice: isUsd ? (Number(b.priceUsd) || 0) : (Number(b.price) || 0),
+      discount: 0
+    });
+  });
+
+  renderItemsTable();
+  renderTotals();
+  autoSaveDraft();
+  showToast(customToast || `Sumado: ${baseItems[0].shortLabel || baseItems[0].name}`, 'success');
+}
+
+function setupBaseItemsModal() {
+  const modal = document.getElementById('modal-base-items');
+  const listEl = document.getElementById('base-items-editor-list');
+  const btnOpen = document.getElementById('btn-edit-base-items');
+  const btnClose = document.getElementById('btn-close-base-modal');
+  const btnCancel = document.getElementById('btn-cancel-base-modal');
+  const btnSave = document.getElementById('btn-save-base-items');
+  const btnReset = document.getElementById('btn-reset-base-items');
+
+  if (!modal || !listEl || !btnOpen) return;
+
+  function renderEditorRows() {
+    const items = window.ServiciosData?.getBaseItems?.() || [];
+    listEl.innerHTML = items.map(item => `
+      <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2" data-edit-base-id="${escapeHtml(item.id)}">
+        <div class="flex items-center gap-2">
+          <span class="text-base">${item.icon || '🧱'}</span>
+          <input type="text" class="base-edit-name flex-1 text-xs font-bold px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white" value="${escapeHtml(item.name)}">
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Etiqueta botón</label>
+            <input type="text" class="base-edit-short w-full text-xs px-2 py-1 border border-slate-300 rounded-lg bg-white" value="${escapeHtml(item.shortLabel || '')}">
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Base ARS ($)</label>
+            <input type="number" min="0" step="1000" class="base-edit-price w-full text-xs font-mono font-bold px-2 py-1 border border-amber-300 rounded-lg bg-white" value="${Number(item.price) || 0}">
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Base USD ($)</label>
+            <input type="number" min="0" step="1" class="base-edit-price-usd w-full text-xs font-mono font-bold px-2 py-1 border border-slate-300 rounded-lg bg-white" value="${Number(item.priceUsd) || 0}">
+          </div>
+          <div class="col-span-2 sm:col-span-1 flex items-end">
+            <span class="text-[10px] text-slate-400 font-mono">ID: ${escapeHtml(item.id)}</span>
+          </div>
+        </div>
+        <div>
+          <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Detalle / Observación en el presupuesto</label>
+          <input type="text" class="base-edit-obs w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white text-slate-700" value="${escapeHtml(item.observations || '')}">
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function closeModal() {
+    modal.classList.add('hidden');
+  }
+
+  btnOpen.addEventListener('click', () => {
+    renderEditorRows();
+    modal.classList.remove('hidden');
+  });
+
+  btnClose?.addEventListener('click', closeModal);
+  btnCancel?.addEventListener('click', closeModal);
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+  });
+
+  btnSave?.addEventListener('click', () => {
+    const current = window.ServiciosData?.getBaseItems?.() || [];
+    const updated = current.map(item => {
+      const row = listEl.querySelector(`[data-edit-base-id="${item.id}"]`);
+      if (!row) return item;
+      return {
+        ...item,
+        name: row.querySelector('.base-edit-name')?.value?.trim() || item.name,
+        shortLabel: row.querySelector('.base-edit-short')?.value?.trim() || item.shortLabel,
+        price: Math.max(0, Number(row.querySelector('.base-edit-price')?.value) || 0),
+        priceUsd: Math.max(0, Number(row.querySelector('.base-edit-price-usd')?.value) || 0),
+        observations: row.querySelector('.base-edit-obs')?.value?.trim() || ''
+      };
+    });
+    window.ServiciosData.saveBaseItems(updated);
+    renderBaseItemsChips();
+    closeModal();
+    showToast('Precios base actualizados correctamente', 'success');
+  });
+
+  btnReset?.addEventListener('click', () => {
+    if (!confirm('¿Restaurar los precios base sugeridos?')) return;
+    window.ServiciosData.resetBaseItems();
+    renderEditorRows();
+    renderBaseItemsChips();
+    showToast('Precios base restaurados', 'info');
+  });
 }

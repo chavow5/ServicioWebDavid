@@ -51,12 +51,13 @@ const DEFAULT_CONTRACT = {
   date: getContractTodayLocal(),
   city: 'La Rioja',
   currency: '$',
-  projectUrl: 'Sitio Web Comercial • https://davidramirezweb.vercel.app/',
+  projectUrl: 'Sitio Web Comercial',
   monthlyFee: 45000,
+  priceDetail: '',
   payDay: 10,
   alias: 'chavow5.bna',
   priceNoticeDays: 15,
-  graceDays: 10,
+  gracePeriod: '1 mes',
   cancelDays: 30,
   buyoutMonths: 3,
   includeSignatures: true,
@@ -68,41 +69,41 @@ const DEFAULT_CONTRACT = {
     email: '',
     city: ''
   },
-  pageMargins: 'standard', // 'standard' (2.0cm sup/inf, 2.5cm lat), 'full25' (2.5cm all), 'compact' (1.8cm / 2.0cm)
-  fontSize: '11pt', // '11pt', '12pt'
-  lineHeight: '1.35', // '1.15', '1.35', '1.50'
+  pageMargins: 'compact', // 14mm sup/inf, 18mm lat para garantizar 1 sola hoja A4
+  fontSize: '10pt',
+  lineHeight: '1.32',
   status: 'Vigente'
 };
 
 // Quick Presets matching David Ramirez's Services Catalog
 const CONTRACT_PRESETS = {
   'landing-page': {
-    projectUrl: 'Landing Page Comercial • https://davidramirezweb.vercel.app/',
+    projectUrl: 'Landing Page Comercial',
     monthlyFee: 35000,
     currency: '$',
     payDay: 10,
     priceNoticeDays: 15,
-    graceDays: 10,
+    gracePeriod: '1 mes',
     cancelDays: 30,
     buyoutMonths: 3
   },
   'catalogo-digital': {
-    projectUrl: 'Catálogo Digital Web Interactivo • https://davidramirezweb.vercel.app/',
+    projectUrl: 'Catálogo Digital Web Interactivo',
     monthlyFee: 45000,
     currency: '$',
     payDay: 10,
     priceNoticeDays: 15,
-    graceDays: 10,
+    gracePeriod: '1 mes',
     cancelDays: 30,
     buyoutMonths: 3
   },
   'ecommerce-whatsapp': {
-    projectUrl: 'Ecommerce con Pedidos por WhatsApp • https://davidramirezweb.vercel.app/',
+    projectUrl: 'Ecommerce con Pedidos por WhatsApp',
     monthlyFee: 50000,
     currency: '$',
     payDay: 10,
     priceNoticeDays: 15,
-    graceDays: 10,
+    gracePeriod: '1 mes',
     cancelDays: 30,
     buyoutMonths: 3
   },
@@ -112,17 +113,17 @@ const CONTRACT_PRESETS = {
     currency: '$',
     payDay: 10,
     priceNoticeDays: 15,
-    graceDays: 10,
+    gracePeriod: '1 mes',
     cancelDays: 30,
     buyoutMonths: 3
   },
   'software-personalizado': {
-    projectUrl: 'Software Personalizado / Aplicación Web • https://davidramirezweb.vercel.app/',
+    projectUrl: 'Software Personalizado / Aplicación Web',
     monthlyFee: 75000,
     currency: '$',
     payDay: 10,
     priceNoticeDays: 15,
-    graceDays: 10,
+    gracePeriod: '1 mes',
     cancelDays: 30,
     buyoutMonths: 3
   },
@@ -132,7 +133,7 @@ const CONTRACT_PRESETS = {
     currency: '$',
     payDay: 10,
     priceNoticeDays: 15,
-    graceDays: 10,
+    gracePeriod: '1 mes',
     cancelDays: 30,
     buyoutMonths: 1
   },
@@ -142,7 +143,7 @@ const CONTRACT_PRESETS = {
     currency: 'USD $',
     payDay: 5,
     priceNoticeDays: 15,
-    graceDays: 7,
+    gracePeriod: '1 mes',
     cancelDays: 15,
     buyoutMonths: 1
   },
@@ -153,7 +154,7 @@ const CONTRACT_PRESETS = {
     currency: '$',
     payDay: 10,
     priceNoticeDays: 15,
-    graceDays: 10,
+    gracePeriod: '1 mes',
     cancelDays: 30,
     buyoutMonths: 3
   },
@@ -163,17 +164,17 @@ const CONTRACT_PRESETS = {
     currency: '$',
     payDay: 10,
     priceNoticeDays: 15,
-    graceDays: 10,
+    gracePeriod: '1 mes',
     cancelDays: 30,
     buyoutMonths: 3
   },
   'abono-usd': {
-    projectUrl: 'Web Application & Cloud Retainer • https://davidramirezweb.vercel.app/',
+    projectUrl: 'Web Application & Cloud Retainer',
     monthlyFee: 150,
     currency: 'USD $',
     payDay: 5,
     priceNoticeDays: 30,
-    graceDays: 7,
+    gracePeriod: '1 mes',
     cancelDays: 30,
     buyoutMonths: 3
   },
@@ -183,7 +184,7 @@ const CONTRACT_PRESETS = {
     currency: 'USD $',
     payDay: 5,
     priceNoticeDays: 15,
-    graceDays: 7,
+    gracePeriod: '1 mes',
     cancelDays: 15,
     buyoutMonths: 1
   }
@@ -313,15 +314,24 @@ function loadSavedContract() {
     }
   }
 
+  // Migrar defaults viejos de projectUrl y plazo de falta de pago a los nuevos textos limpios
+  if (contractState.projectUrl && contractState.projectUrl.includes('https://davidramirezweb.vercel.app/')) {
+    contractState.projectUrl = contractState.projectUrl.replace(/\s*•\s*https:\/\/davidramirezweb\.vercel\.app\/?/gi, '').trim() || 'Sitio Web Comercial';
+  }
+  if (!contractState.gracePeriod) {
+    contractState.gracePeriod = '1 mes';
+  }
+
   // Populate contract inputs
   setVal('input-contract-number', contractState.number || getInitialContractNumber(contractState.date));
   setVal('input-contract-date', contractState.date || todayLocal);
   setVal('input-project-url', contractState.projectUrl || '');
   setVal('select-contract-currency', contractState.currency || '$');
-  setVal('input-monthly-fee', contractState.monthlyFee || 45000);
+  setVal('input-monthly-fee', contractState.monthlyFee || 0);
+  setVal('input-price-detail', contractState.priceDetail || '');
   setVal('input-pay-day', contractState.payDay || 10);
   setVal('input-price-notice-days', contractState.priceNoticeDays || 15);
-  setVal('input-grace-days', contractState.graceDays || 10);
+  setVal('input-grace-period', contractState.gracePeriod || '1 mes');
   setVal('input-cancel-days', contractState.cancelDays || 30);
   setVal('input-buyout-months', contractState.buyoutMonths || 3);
   setVal('select-contract-margins', contractState.pageMargins || 'standard');
@@ -346,11 +356,10 @@ function loadSavedContract() {
 // Formatters
 // -------------------------------------------------------------
 function formatCurrency(amount, symbol = '$') {
-  const num = Number(amount) || 0;
-  const parts = num.toFixed(2).split('.');
-  const intPart = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-  const decPart = parts[1];
-  return `${symbol} ${intPart},${decPart}`;
+  const num = Math.round(Number(amount) || 0);
+  const intPart = num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  const cleanSymbol = String(symbol || '').replace(/\$/g, '').trim();
+  return cleanSymbol ? `${cleanSymbol} ${intPart}` : intPart;
 }
 
 function formatDate(isoStr) {
@@ -371,10 +380,19 @@ function formatDateFull(isoStr) {
   return `${parseInt(d, 10)} de ${monthName} de ${y}`;
 }
 
+function getContractDocumentTitle() {
+  const rawClient = (contractState.client?.name || '').trim();
+  const cleanClient = rawClient.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
+  return cleanClient
+    ? `Contrato de Servicio Web David - ${cleanClient}`
+    : 'Contrato de Servicio Web David';
+}
+
 // -------------------------------------------------------------
 // Rendering
 // -------------------------------------------------------------
 function renderContract() {
+  document.title = getContractDocumentTitle();
   const currency = contractState.currency || '$';
   const setElText = (id, text) => {
     const el = document.getElementById(id);
@@ -416,22 +434,30 @@ function renderContract() {
   setElText('contract-view-dev-dni', issuerState.dni || '43416310');
 
   const clientName = contractState.client?.name ? contractState.client.name.toUpperCase() : '______________________';
-  const clientDni = contractState.client?.dni || '____________';
+  const clientDni = (contractState.client?.dni || '').trim() || '____________';
+  const clientPhone = (contractState.client?.phone || '').trim() || '____________';
   setElText('contract-view-client-name', clientName);
   setElText('contract-view-client-dni', clientDni);
+  setElText('contract-view-client-phone', clientPhone);
 
   // Clause 1: Servicio
   setElText('contract-view-project', contractState.projectUrl || 'Sitio Web Comercial');
 
-  // Clause 2: Precio
-  setElText('contract-view-fee', formatCurrency(contractState.monthlyFee, currency));
+  // Clause 2: Precio (permite monto mensual o texto libre acordado en presupuesto/mensaje)
+  const customPriceText = (contractState.priceDetail || '').trim();
+  const resolvedPriceText = customPriceText
+    ? customPriceText
+    : (Number(contractState.monthlyFee) > 0
+      ? `${formatCurrency(contractState.monthlyFee, currency)} por mes (acordado en presupuesto o mensaje)`
+      : 'lo acordado en presupuesto o por mensaje');
+  setElText('contract-view-price-detail', resolvedPriceText);
   setElText('contract-view-pay-day', contractState.payDay || '10');
   const aliasVal = issuerState.alias || contractState.alias || 'chavow5.bna';
   setElText('contract-view-alias', aliasVal);
   setElText('contract-view-price-notice', contractState.priceNoticeDays || '15');
 
   // Clause 3: Falta de pago
-  setElText('contract-view-grace-days', contractState.graceDays || '10');
+  setElText('contract-view-grace-period', (contractState.gracePeriod || '1 mes').trim());
 
   // Clause 4: Baja
   setElText('contract-view-cancel-days', contractState.cancelDays || '30');
@@ -463,6 +489,7 @@ function renderContract() {
           sigClientCol.className = 'w-full text-center font-sans';
           setElText('contract-view-sig-client-name', clientName.toUpperCase());
           setElText('contract-view-sig-client-dni', clientDni);
+          setElText('contract-view-sig-client-phone', clientPhone);
         }
         if (closingEl) closingEl.textContent = 'Firman dos ejemplares.';
       } else {
@@ -483,25 +510,16 @@ function renderContract() {
     mobileBarTotal.textContent = formatCurrency(contractState.monthlyFee, currency);
   }
 
-  // Apply Page Setup (A4 210x297mm, Margins, Arial, Font size, Line-height)
+  // Apply Page Setup (A4 1-page compact fit: 14mm/18mm margins, Arial 10pt, line-height 1.32)
   const printArea = document.getElementById('print-area');
-  const marginsMode = contractState.pageMargins || 'standard';
-  const fontSize = contractState.fontSize || '11pt';
-  const lineHeight = contractState.lineHeight || '1.35';
+  const marginCss = '14mm 18mm 14mm 18mm';
+  const fontSize = '10pt';
+  const lineHeight = '1.32';
 
   if (printArea) {
     printArea.style.fontFamily = 'Arial, Helvetica, sans-serif';
-
-    // Margins (Superior e inferior 2,0 a 2,5 cm; izquierdo y derecho 2,5 cm para encuadernación)
-    let marginCss = '20mm 25mm 20mm 25mm';
-    if (marginsMode === 'full25') {
-      marginCss = '25mm 25mm 25mm 25mm';
-    } else if (marginsMode === 'compact') {
-      marginCss = '18mm 20mm 18mm 20mm';
-    }
     printArea.style.padding = marginCss;
 
-    // Apply font size and line height to body text & clauses (Arial 11-12pt, interlineado 1.15-1.5)
     const bodyElements = printArea.querySelectorAll('.contract-body-text, .contract-clause, #contract-view-intro, #contract-view-closing');
     bodyElements.forEach(el => {
       el.style.fontFamily = 'Arial, Helvetica, sans-serif';
@@ -509,10 +527,14 @@ function renderContract() {
       el.style.lineHeight = lineHeight;
     });
 
-    // Update dynamic print @page margin rule
     const printStyle = document.getElementById('style-contract-print-page');
     if (printStyle) {
-      printStyle.textContent = `@media print { @page { size: 210mm 297mm; margin: ${marginCss}; } }`;
+      printStyle.textContent = `@media print {
+        @page { size: A4 portrait; margin: 0; }
+        html, body { height: auto !important; min-height: 0 !important; display: block !important; overflow: visible !important; }
+        main, main > div { display: block !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
+        .a4-sheet.contract-a4-sheet { padding: ${marginCss} !important; margin: 0 !important; width: 100% !important; min-height: 270mm !important; height: auto !important; box-sizing: border-box !important; break-inside: avoid !important; page-break-inside: avoid !important; }
+      }`;
     }
   }
 
@@ -772,9 +794,10 @@ function setupEventListeners() {
     { id: 'input-contract-date', key: 'date' },
     { id: 'input-project-url', key: 'projectUrl' },
     { id: 'input-monthly-fee', key: 'monthlyFee', isNum: true },
+    { id: 'input-price-detail', key: 'priceDetail' },
     { id: 'input-pay-day', key: 'payDay', isNum: true },
     { id: 'input-price-notice-days', key: 'priceNoticeDays', isNum: true },
-    { id: 'input-grace-days', key: 'graceDays', isNum: true },
+    { id: 'input-grace-period', key: 'gracePeriod' },
     { id: 'input-cancel-days', key: 'cancelDays', isNum: true },
     { id: 'input-buyout-months', key: 'buyoutMonths', isNum: true }
   ];
@@ -788,6 +811,30 @@ function setupEventListeners() {
       });
     }
   });
+
+  // Quick Price Detail Chips (Presupuesto/Mensaje vs Monto Mensual)
+  const btnPriceByQuote = document.getElementById('btn-price-by-quote');
+  if (btnPriceByQuote) {
+    btnPriceByQuote.addEventListener('click', () => {
+      const text = 'lo acordado en presupuesto o por mensaje';
+      contractState.priceDetail = text;
+      const el = document.getElementById('input-price-detail');
+      if (el) el.value = text;
+      renderContract();
+      autoSaveDraft();
+    });
+  }
+
+  const btnPriceByFee = document.getElementById('btn-price-by-fee');
+  if (btnPriceByFee) {
+    btnPriceByFee.addEventListener('click', () => {
+      contractState.priceDetail = '';
+      const el = document.getElementById('input-price-detail');
+      if (el) el.value = '';
+      renderContract();
+      autoSaveDraft();
+    });
+  }
 
   // Checkbox signatures & Mode Toggle
   const checkSig = document.getElementById('check-contract-signatures');
@@ -849,7 +896,7 @@ function setupEventListeners() {
     contractState.currency = preset.currency;
     contractState.payDay = preset.payDay;
     contractState.priceNoticeDays = preset.priceNoticeDays;
-    contractState.graceDays = preset.graceDays;
+    contractState.gracePeriod = preset.gracePeriod || '1 mes';
     contractState.cancelDays = preset.cancelDays;
     contractState.buyoutMonths = preset.buyoutMonths;
 
@@ -863,7 +910,7 @@ function setupEventListeners() {
     setVal('select-contract-currency', preset.currency);
     setVal('input-pay-day', preset.payDay);
     setVal('input-price-notice-days', preset.priceNoticeDays);
-    setVal('input-grace-days', preset.graceDays);
+    setVal('input-grace-period', contractState.gracePeriod);
     setVal('input-cancel-days', preset.cancelDays);
     setVal('input-buyout-months', preset.buyoutMonths);
 
@@ -882,6 +929,9 @@ function setupEventListeners() {
   const btnPrintSec = document.getElementById('btn-print-secondary');
   if (btnPrintMain) btnPrintMain.addEventListener('click', triggerPrint);
   if (btnPrintSec) btnPrintSec.addEventListener('click', triggerPrint);
+  window.addEventListener('beforeprint', () => {
+    document.title = getContractDocumentTitle();
+  });
 
   const btnNewContract = document.getElementById('btn-new-contract');
   if (btnNewContract) btnNewContract.addEventListener('click', createNewContract);
@@ -897,6 +947,7 @@ function setupEventListeners() {
 // Print Action
 // -------------------------------------------------------------
 function triggerPrint() {
+  document.title = getContractDocumentTitle();
   window.print();
 }
 

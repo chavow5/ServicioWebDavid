@@ -8,6 +8,74 @@
  */
 
 const STORAGE_KEYS_SERVICIOS = 'david_servicios_catalog_v1';
+const STORAGE_KEYS_BASE_ITEMS = 'david_base_items_catalog_v1';
+
+// Ítems Base de Desarrollo (bloques sumables con 1 clic en Presupuestos)
+const BASE_ITEMS_DEFAULT = [
+  {
+    id: 'config-carpetas',
+    icon: '📁',
+    shortLabel: 'Config. Carpetas',
+    name: 'Configuración inicial del proyecto y arquitectura de carpetas',
+    observations: 'Armado de estructura de carpetas, repositorio Git, configuración de estilos base y entorno de desarrollo local.',
+    price: 25000,
+    priceUsd: 20
+  },
+  {
+    id: 'deploy-prueba',
+    icon: '🔗',
+    shortLabel: 'Deploy + Link Prueba',
+    name: 'Deploy de desarrollo y Link de prueba online (Staging / Preview)',
+    observations: 'Publicación en entorno de pruebas (Vercel) con link compartible para revisar avances en vivo desde celular y PC antes del lanzamiento.',
+    price: 20000,
+    priceUsd: 15
+  },
+  {
+    id: 'diseno-responsive',
+    icon: '📱',
+    shortLabel: 'Diseño Responsive',
+    name: 'Diseño UI y maquetación 100% responsive (Celular, Tablet y PC)',
+    observations: 'Adaptación visual moderna a todos los tamaños de pantalla con identidad de marca, tipografía y navegación optimizada para móvil.',
+    price: 45000,
+    priceUsd: 35
+  },
+  {
+    id: 'base-datos-firebase',
+    icon: '🔥',
+    shortLabel: 'Base Datos + Login',
+    name: 'Integración de Base de Datos en la nube y Autenticación (Firebase)',
+    observations: 'Configuración de Cloud Firestore, reglas de seguridad, inicio de sesión seguro con Google y sincronización en tiempo real.',
+    price: 55000,
+    priceUsd: 40
+  },
+  {
+    id: 'integraciones-wa-pagos',
+    icon: '⚡',
+    shortLabel: 'WhatsApp / Formularios',
+    name: 'Integraciones comerciales (WhatsApp directo, Formularios o Medios de Pago)',
+    observations: 'Botón flotante / envío de pedidos a WhatsApp, formularios de contacto funcionales o vinculación con pasarela de pagos.',
+    price: 30000,
+    priceUsd: 22
+  },
+  {
+    id: 'deploy-produccion-ssl',
+    icon: '🚀',
+    shortLabel: 'Deploy + Dominio + SSL',
+    name: 'Deploy a Producción, vinculación de Dominio propio y Certificado SSL',
+    observations: 'Publicación final optimizada, configuración de DNS de dominio (.com / .com.ar), candado seguro HTTPS y SEO básico inicial.',
+    price: 25000,
+    priceUsd: 20
+  },
+  {
+    id: 'abono-hosting-mant',
+    icon: '🔒',
+    shortLabel: 'Hosting + SSL / Mes',
+    name: 'Abono Mensual: Hosting Cloud, Certificado SSL (20 USD) y Mantenimiento',
+    observations: 'Infraestructura cloud activa 24/7, certificado HTTPS oficial, copias de seguridad y soporte técnico continuo.',
+    price: 40000,
+    priceUsd: 30
+  }
+];
 
 // Catálogo por defecto oficial
 const SERVICIOS_DEFAULT = [
@@ -240,12 +308,62 @@ function getServicioById(id) {
   return list.find(s => s.id === id) || null;
 }
 
+// Obtener ítems base de desarrollo (desde localStorage si se editaron, o defaults)
+function getBaseItemsCatalog() {
+  const saved = localStorage.getItem(STORAGE_KEYS_BASE_ITEMS);
+  if (saved) {
+    try {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        BASE_ITEMS_DEFAULT.forEach(def => {
+          if (!parsed.some(item => item.id === def.id)) {
+            parsed.push({ ...def });
+          }
+        });
+        return parsed;
+      }
+    } catch (e) {
+      console.error('Error al cargar ítems base:', e);
+    }
+  }
+  return BASE_ITEMS_DEFAULT.map(item => ({ ...item }));
+}
+
+function saveBaseItemsCatalog(list) {
+  try {
+    localStorage.setItem(STORAGE_KEYS_BASE_ITEMS, JSON.stringify(list));
+    return true;
+  } catch (e) {
+    console.error('Error al guardar ítems base:', e);
+    return false;
+  }
+}
+
+function resetBaseItemsCatalog() {
+  try {
+    localStorage.removeItem(STORAGE_KEYS_BASE_ITEMS);
+    return BASE_ITEMS_DEFAULT.map(item => ({ ...item }));
+  } catch (e) {
+    console.error('Error al restaurar ítems base:', e);
+    return BASE_ITEMS_DEFAULT.map(item => ({ ...item }));
+  }
+}
+
+function getBaseItemById(id) {
+  return getBaseItemsCatalog().find(item => item.id === id) || null;
+}
+
 // Exportar globalmente para todos los scripts
 window.ServiciosData = {
   DEFAULT: SERVICIOS_DEFAULT,
+  BASE_ITEMS_DEFAULT,
   getAll: getServiciosCatalog,
   saveAll: saveServiciosCatalog,
   reset: resetServiciosCatalog,
-  getById: getServicioById
+  getById: getServicioById,
+  getBaseItems: getBaseItemsCatalog,
+  saveBaseItems: saveBaseItemsCatalog,
+  resetBaseItems: resetBaseItemsCatalog,
+  getBaseItemById
 };
 

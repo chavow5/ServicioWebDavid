@@ -353,7 +353,7 @@
             </div>
 
             <!-- Modalidad Selector -->
-            <div class="flex items-center gap-1 text-[11px]">
+            <div class="flex flex-wrap items-center gap-1 text-[11px]">
               <span class="text-slate-500 font-medium mr-1">Modalidad:</span>
               <button type="button" id="btn-mode-monthly" class="btn-quote-mode px-2 py-0.5 rounded text-[10px] font-bold bg-sky-600 text-white shadow-xs" data-mode="monthly">⭐ Subida + Abono Mensual</button>
               <button type="button" id="btn-mode-monthly-only" class="btn-quote-mode px-2 py-0.5 rounded text-[10px] font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-100" data-mode="monthly-only">🔄 Solo Abono</button>
@@ -384,6 +384,22 @@
               <button type="button" class="btn-load-service-pack px-2 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 rounded-lg border border-emerald-300 font-bold whitespace-nowrap transition flex items-center gap-1" data-service="hosting-ssl">
                 <span>🔒</span> Hosting + SSL (20 USD)
               </button>
+            </div>
+          </div>
+
+          <!-- Base Technical Deliverables (Click to APPEND without erasing existing items) -->
+          <div class="bg-amber-50/60 p-2.5 rounded-xl border border-amber-200/80 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-amber-900 uppercase tracking-wider flex items-center gap-1">
+                <span>🧱 Base de Desarrollo</span>
+                <span class="font-normal normal-case text-amber-700">(clic para sumar sin borrar)</span>
+              </span>
+              <button type="button" id="btn-edit-base-items" class="text-[11px] text-amber-800 hover:text-amber-950 font-bold bg-white/80 hover:bg-white px-2 py-0.5 rounded-md border border-amber-300/80 transition">
+                ✏️ Editar precios base
+              </button>
+            </div>
+            <div id="base-items-chips" class="flex flex-wrap items-center gap-1.5 text-[11px]">
+              <!-- Dynamically rendered from ServiciosData.getBaseItems() -->
             </div>
           </div>
 
@@ -746,6 +762,31 @@
         </div>
       </div>
 
+    </div>
+  </div>
+
+  <!-- Modal: Editar Precios Base de Desarrollo -->
+  <div id="modal-base-items" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center sm:p-4 no-print">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden animate-fade-in">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-amber-50/70">
+        <div>
+          <h3 class="text-sm sm:text-base font-extrabold text-slate-900">🧱 Precios Base de Desarrollo</h3>
+          <p class="text-[11px] text-slate-600">Personalizá tu base en ARS y USD (se usa al sumar ítems y al desglosar packs)</p>
+        </div>
+        <button type="button" id="btn-close-base-modal" class="w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center font-bold">✕</button>
+      </div>
+      <div id="base-items-editor-list" class="flex-1 overflow-y-auto p-4 space-y-2.5">
+        <!-- Populated via JS -->
+      </div>
+      <div class="px-4 py-3 border-t border-slate-100 bg-slate-50 flex items-center justify-between gap-2">
+        <button type="button" id="btn-reset-base-items" class="px-3 py-2 text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-200/70 rounded-lg transition">
+          Restaurar sugeridos
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btn-cancel-base-modal" class="px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-200/60 rounded-lg transition">Cancelar</button>
+          <button type="button" id="btn-save-base-items" class="px-4 py-2 text-xs font-bold bg-amber-600 hover:bg-amber-500 text-white rounded-lg shadow transition">Guardar Base</button>
+        </div>
+      </div>
     </div>
   </div>
 

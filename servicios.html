@@ -171,6 +171,36 @@
       <!-- Populated dynamically via JS -->
     </div>
 
+    <!-- Base Technical Deliverables Reference & Inline Price Editor -->
+    <section class="bg-white rounded-2xl border border-amber-200/90 shadow-sm p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+        <div>
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-bold mb-1">
+            <span>🧱 Base Técnica de Desarrollo</span>
+          </div>
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Ítems Base Listos para Sumar en Presupuestos</h3>
+          <p class="text-xs text-slate-500">Estos valores son tu piso técnico (arquitectura de carpetas, deploy de desarrollo + link de prueba, Firebase, SSL, etc.). Podés editarlos acá o desde Presupuestos.</p>
+        </div>
+        <a href="index.html" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shadow-sm transition whitespace-nowrap self-start sm:self-center">
+          <span>📋 Armar Presupuesto</span>
+          <span>→</span>
+        </a>
+      </div>
+
+      <div id="base-items-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <!-- Populated dynamically via JS -->
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+        <span id="base-pack-summary" class="font-semibold text-amber-900 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-lg">
+          Pack Base Completo (Carpetas + Link de prueba + Deploy Producción/SSL): $ 70.000
+        </span>
+        <button type="button" id="btn-save-base-prices" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold shadow-sm transition">
+          💾 Guardar Precios Base
+        </button>
+      </div>
+    </section>
+
   </main>
 
   <!-- Edit Service Modal -->
@@ -259,6 +289,7 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       renderServicesGrid();
+      renderBaseItemsSection();
       setupEventListeners();
     });
 
@@ -272,6 +303,7 @@
         btnArs.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-sm transition';
         btnUsd.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
         renderServicesGrid();
+        renderBaseItemsSection();
       });
 
       btnUsd.addEventListener('click', () => {
@@ -279,21 +311,83 @@
         btnUsd.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-sm transition';
         btnArs.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
         renderServicesGrid();
+        renderBaseItemsSection();
       });
 
       // Reset catalog button
       document.getElementById('btn-reset-services').addEventListener('click', () => {
-        if (confirm('¿Deseas restaurar todos los servicios y tarifas a los valores originales predeterminados?')) {
+        if (confirm('¿Deseas restaurar todos los servicios y precios base a los valores originales predeterminados?')) {
           window.ServiciosData.reset();
+          window.ServiciosData.resetBaseItems();
           renderServicesGrid();
-          showToast('Servicios restaurados a los valores originales', 'info');
+          renderBaseItemsSection();
+          showToast('Servicios y precios base restaurados', 'info');
         }
       });
+
+      document.getElementById('btn-save-base-prices')?.addEventListener('click', saveBaseItemsFromSection);
 
       // Modal buttons
       document.getElementById('btn-close-modal').addEventListener('click', closeModal);
       document.getElementById('btn-cancel-edit').addEventListener('click', closeModal);
       document.getElementById('btn-save-service-edit').addEventListener('click', saveModalChanges);
+    }
+
+    function renderBaseItemsSection() {
+      const container = document.getElementById('base-items-grid');
+      const summaryEl = document.getElementById('base-pack-summary');
+      if (!container || !window.ServiciosData?.getBaseItems) return;
+
+      const items = window.ServiciosData.getBaseItems();
+      const isUsd = activeCurrency === 'USD';
+
+      container.innerHTML = items.map(item => `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-2" data-srv-base-id="${item.id}">
+          <div class="flex items-start gap-2.5">
+            <span class="w-8 h-8 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-base flex-shrink-0">${item.icon || '🧱'}</span>
+            <div class="min-w-0 flex-1">
+              <h4 class="text-xs font-bold text-slate-900 leading-snug">${item.name}</h4>
+              <p class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">${item.observations || ''}</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200/80">
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Base ARS ($)</label>
+              <input type="number" min="0" step="1000" value="${Number(item.price) || 0}" class="srv-base-ars w-full text-xs font-mono font-bold px-2.5 py-1.5 border ${!isUsd ? 'border-amber-400 bg-white' : 'border-slate-300 bg-white/80'} rounded-lg">
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Base USD ($)</label>
+              <input type="number" min="0" step="1" value="${Number(item.priceUsd) || 0}" class="srv-base-usd w-full text-xs font-mono font-bold px-2.5 py-1.5 border ${isUsd ? 'border-sky-400 bg-white' : 'border-slate-300 bg-white/80'} rounded-lg">
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      if (summaryEl) {
+        const packIds = ['config-carpetas', 'deploy-prueba', 'deploy-produccion-ssl'];
+        const packSum = packIds.reduce((sum, id) => {
+          const it = items.find(x => x.id === id);
+          return sum + (it ? (isUsd ? (Number(it.priceUsd) || 0) : (Number(it.price) || 0)) : 0);
+        }, 0);
+        summaryEl.textContent = `Pack Base Completo (Carpetas + Link de prueba + Deploy Producción/SSL): ${isUsd ? 'USD $ ' + formatNumber(packSum) : '$ ' + formatNumber(packSum)}`;
+      }
+    }
+
+    function saveBaseItemsFromSection() {
+      const container = document.getElementById('base-items-grid');
+      if (!container || !window.ServiciosData?.getBaseItems) return;
+      const items = window.ServiciosData.getBaseItems().map(item => {
+        const card = container.querySelector(`[data-srv-base-id="${item.id}"]`);
+        if (!card) return item;
+        return {
+          ...item,
+          price: Math.max(0, Number(card.querySelector('.srv-base-ars')?.value) || 0),
+          priceUsd: Math.max(0, Number(card.querySelector('.srv-base-usd')?.value) || 0)
+        };
+      });
+      window.ServiciosData.saveBaseItems(items);
+      renderBaseItemsSection();
+      showToast('Precios base de desarrollo guardados', 'success');
     }
 
     function formatNumber(num) {

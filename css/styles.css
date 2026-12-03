@@ -69,11 +69,11 @@ main {
   margin-top: auto;
 }
 
-/* Contract A4 Official Layout (210 mm x 297 mm, Márgenes 2,0-2,5 cm, Arial) */
+/* Contract A4 Official Layout (210 mm x 297 mm, 1-page compact fit, Arial) */
 .contract-a4-sheet {
   width: 794px; /* 210mm at 96 DPI */
   min-height: 1123px; /* 297mm at 96 DPI */
-  padding: 20mm 25mm 20mm 25mm; /* Sup/Inf 2.0 cm, Izq/Der 2.5 cm para encuadernación */
+  padding: 14mm 18mm 14mm 18mm;
   margin: 0 auto;
   background-color: #ffffff;
   color: #111827;
@@ -90,17 +90,17 @@ main {
 
 .contract-title-a4 {
   font-family: Arial, Helvetica, sans-serif !important;
-  font-size: 16pt !important;
+  font-size: 14pt !important;
   font-weight: 700 !important;
-  line-height: 1.25 !important;
+  line-height: 1.2 !important;
   letter-spacing: 0.04em !important;
   text-transform: uppercase !important;
 }
 
 .contract-body-text {
   font-family: Arial, Helvetica, sans-serif !important;
-  font-size: 11pt;
-  line-height: 1.35;
+  font-size: 10pt;
+  line-height: 1.32;
   color: #111827;
 }
 
@@ -237,6 +237,15 @@ table th, table td {
     width: 100% !important;
     padding: 0 !important;
     margin: 0 !important;
+    display: block !important;
+  }
+
+  main > div {
+    display: block !important;
+    width: 100% !important;
+    gap: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
   }
 
   #panel-preview,
@@ -263,6 +272,15 @@ table th, table td {
     flex-direction: column !important;
     justify-content: space-between !important;
     transform: none !important;
+  }
+
+  .a4-sheet.contract-a4-sheet {
+    padding: 14mm 18mm 14mm 18mm !important;
+    min-height: 270mm !important;
+    height: auto !important;
+    box-sizing: border-box !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
   }
 
   .doc-body-top {
