@@ -44,6 +44,9 @@ function getInitialReceiptNumber(dateYmd) {
   return `${m}-100`;
 }
 
+const DEFAULT_PAID_NOTE = 'Servicio de hosting y mantenimiento web al día sin deudas pendientes.';
+const DEFAULT_PENDING_NOTE = 'Comprobante con pago pendiente. Por favor enviar comprobante una vez realizada la transferencia.';
+
 // Default Receipt Template
 const DEFAULT_RECEIPT = {
   id: 'rec_' + Date.now(),
@@ -70,7 +73,7 @@ const DEFAULT_RECEIPT = {
   discountReason: 'Bonificación especial',
   paymentMethod: 'Transferencia Bancaria',
   transactionRef: '',
-  notes: 'Servicio de hosting y mantenimiento web al día sin deudas pendientes.',
+  notes: DEFAULT_PAID_NOTE,
   includeWords: true,
   includeStamp: true,
   includeSignatures: true,
@@ -81,7 +84,9 @@ const DEFAULT_RECEIPT = {
     email: '',
     city: ''
   },
-  status: 'Cobrado'
+  status: 'Cobrado',
+  paidAmount: 0,
+  dueDate: ''
 };
 
 // Quick Service Presets matching David Ramirez's Services Catalog
@@ -208,6 +213,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const sParam = urlParams.get('service');
   if (sParam && RECEIPT_PRESETS[sParam]) {
     applyReceiptPreset(sParam);
+  }
+  const statusParam = (urlParams.get('status') || '').toLowerCase();
+  if (statusParam === 'falta_pago' || statusParam === 'falta-pago' || statusParam === 'pendiente') {
+    setReceiptPaymentStatus('Falta pago', { silent: true });
   }
 
   renderReceipt();
@@ -338,6 +347,12 @@ function loadSavedReceipt() {
   setVal('input-discount-reason', receiptState.discountReason || '');
   updateDiscountCurrencySymbol();
 
+  // Payment status (Cobrado vs Falta pago)
+  if (!receiptState.status) receiptState.status = 'Cobrado';
+  setVal('input-paid-amount', receiptState.paidAmount || 0);
+  setVal('input-receipt-due-date', receiptState.dueDate || '');
+  syncPaymentStatusUI();
+
   // Payment method
   setVal('select-payment-method', receiptState.paymentMethod || 'Transferencia Bancaria');
   setVal('input-transaction-ref', receiptState.transactionRef || '');
@@ -360,8 +375,61 @@ function loadSavedReceipt() {
 }
 
 function updateDiscountCurrencySymbol() {
+  const curr = receiptState.currency || '$';
   const symEl = document.getElementById('symbol-discount-currency');
-  if (symEl) symEl.textContent = receiptState.currency || '$';
+  if (symEl) symEl.textContent = curr;
+  const paidSymEl = document.getElementById('symbol-paid-currency');
+  if (paidSymEl) paidSymEl.textContent = curr;
+}
+
+function syncPaymentStatusUI() {
+  const isPending = receiptState.status === 'Falta pago';
+  const btnCobrado = document.getElementById('btn-status-cobrado');
+  const btnFaltaPago = document.getElementById('btn-status-falta-pago');
+  const boxPending = document.getElementById('box-pending-payment-inputs');
+  const dateLabel = document.getElementById('label-receipt-date');
+
+  if (btnCobrado) {
+    btnCobrado.setAttribute('aria-pressed', String(!isPending));
+    btnCobrado.className = !isPending
+      ? 'px-3 py-1 rounded-md text-xs font-bold transition bg-emerald-600 text-white shadow-sm'
+      : 'px-3 py-1 rounded-md text-xs font-semibold transition text-slate-600 hover:text-slate-900';
+  }
+  if (btnFaltaPago) {
+    btnFaltaPago.setAttribute('aria-pressed', String(isPending));
+    btnFaltaPago.className = isPending
+      ? 'px-3 py-1 rounded-md text-xs font-bold transition bg-rose-600 text-white shadow-sm'
+      : 'px-3 py-1 rounded-md text-xs font-semibold transition text-slate-600 hover:text-slate-900';
+  }
+  if (boxPending) {
+    boxPending.classList.toggle('hidden', !isPending);
+  }
+  if (dateLabel) {
+    dateLabel.textContent = isPending ? 'Fecha de Emisión' : 'Fecha de Cobro';
+  }
+}
+
+function setReceiptPaymentStatus(newStatus, { silent = false } = {}) {
+  const normalized = newStatus === 'Falta pago' ? 'Falta pago' : 'Cobrado';
+  receiptState.status = normalized;
+
+  const notesInput = document.getElementById('input-receipt-notes');
+  if (normalized === 'Falta pago' && (!receiptState.notes || receiptState.notes.trim() === DEFAULT_PAID_NOTE)) {
+    receiptState.notes = DEFAULT_PENDING_NOTE;
+    if (notesInput) notesInput.value = receiptState.notes;
+  } else if (normalized === 'Cobrado' && receiptState.notes && receiptState.notes.trim() === DEFAULT_PENDING_NOTE) {
+    receiptState.notes = DEFAULT_PAID_NOTE;
+    if (notesInput) notesInput.value = receiptState.notes;
+  }
+
+  syncPaymentStatusUI();
+  renderReceipt();
+  if (!silent) {
+    showToast(
+      normalized === 'Falta pago' ? 'Recibo marcado como "Falta Pago"' : 'Recibo marcado como "Cobrado"',
+      normalized === 'Falta pago' ? 'info' : 'success'
+    );
+  }
 }
 
 // -------------------------------------------------------------
@@ -720,9 +788,21 @@ function renderReceipt() {
     }
   });
 
-  // Receipt Number & Date
+  // Receipt Number, Date & Due Date
   setElText('receipt-view-number', receiptState.number || getInitialReceiptNumber(receiptState.date));
   setElText('receipt-view-date', formatDate(receiptState.date));
+
+  const isPending = receiptState.status === 'Falta pago';
+
+  const dueDateRow = document.getElementById('receipt-view-due-date-row');
+  if (dueDateRow) {
+    if (isPending && receiptState.dueDate) {
+      dueDateRow.classList.remove('hidden');
+      setElText('receipt-view-due-date', formatDate(receiptState.dueDate));
+    } else {
+      dueDateRow.classList.add('hidden');
+    }
+  }
 
   // Stamp Badge
   const stampEl = document.getElementById('receipt-view-stamp');
@@ -834,24 +914,135 @@ function renderReceipt() {
     }
   }
 
-  // Final Total Paid
-  const totalPaid = Math.max(0, subtotal - discountAmount);
-  setElText('receipt-view-total', formatCurrency(totalPaid, currency));
+  // Final Totals & Payment Status Breakdown
+  const netTotal = Math.max(0, subtotal - discountAmount);
+  const rawPaidAmt = isPending ? Math.max(0, Number(receiptState.paidAmount) || 0) : netTotal;
+  const paidAmt = isPending ? Math.min(netTotal, rawPaidAmt) : netTotal;
+  const pendingBalance = isPending ? Math.max(0, netTotal - paidAmt) : 0;
+  const isPartial = isPending && paidAmt > 0;
 
-  // Words Total ("Son: ...")
+  // Header Title, Subtitle & Stamp Badge according to status
+  const stampBadge = document.getElementById('receipt-view-stamp-badge');
+  if (!isPending) {
+    setElText('receipt-view-doc-title', 'RECIBO DE PAGO');
+    setElText('receipt-view-doc-subtitle', 'COMPROBANTE DE COBRO');
+    setElText('receipt-view-client-label', 'Recibí(mos) de:');
+    if (stampBadge) {
+      stampBadge.className = 'inline-block px-2.5 py-0.5 rounded text-[11px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-800 border-2 border-emerald-600';
+      stampBadge.textContent = '✓ COBRADO / PAGADO';
+    }
+  } else if (isPartial) {
+    setElText('receipt-view-doc-title', 'RECIBO DE PAGO PARCIAL');
+    setElText('receipt-view-doc-subtitle', 'COMPROBANTE CON SALDO PENDIENTE');
+    setElText('receipt-view-client-label', 'Recibí(mos) de:');
+    if (stampBadge) {
+      stampBadge.className = 'inline-block px-2.5 py-0.5 rounded text-[11px] font-black uppercase tracking-wider bg-amber-100 text-amber-800 border-2 border-amber-600';
+      stampBadge.textContent = '⚠ PAGO PARCIAL • FALTA SALDO';
+    }
+  } else {
+    setElText('receipt-view-doc-title', 'RECIBO — FALTA PAGO');
+    setElText('receipt-view-doc-subtitle', 'COMPROBANTE PENDIENTE DE PAGO');
+    setElText('receipt-view-client-label', 'Cliente / Destinatario:');
+    if (stampBadge) {
+      stampBadge.className = 'inline-block px-2.5 py-0.5 rounded text-[11px] font-black uppercase tracking-wider bg-rose-100 text-rose-800 border-2 border-rose-600';
+      stampBadge.textContent = '⏳ FALTA PAGO / PENDIENTE';
+    }
+  }
+
+  // Partial payment rows (Total del Servicio + Abonado / Seña)
+  const totalServiceRow = document.getElementById('receipt-view-total-service-row');
+  const paidRow = document.getElementById('receipt-view-paid-row');
+  const totalRow = document.getElementById('receipt-view-total-row');
+  const totalLabelEl = document.getElementById('receipt-view-total-label');
+
+  if (totalServiceRow) {
+    if (isPartial) {
+      totalServiceRow.classList.remove('hidden');
+      totalServiceRow.style.display = 'flex';
+      setElText('receipt-view-total-service', formatCurrency(netTotal, currency));
+    } else {
+      totalServiceRow.classList.add('hidden');
+      totalServiceRow.style.display = 'none';
+    }
+  }
+
+  if (paidRow) {
+    if (isPartial) {
+      paidRow.classList.remove('hidden');
+      paidRow.style.display = 'flex';
+      setElText('receipt-view-paid-amount', `- ${formatCurrency(paidAmt, currency)}`);
+    } else {
+      paidRow.classList.add('hidden');
+      paidRow.style.display = 'none';
+    }
+  }
+
+  const displayFinalAmount = isPending ? pendingBalance : netTotal;
+  setElText('receipt-view-total', formatCurrency(displayFinalAmount, currency));
+
+  if (totalRow && totalLabelEl) {
+    if (!isPending) {
+      totalRow.className = 'flex justify-between p-2.5 bg-black text-white text-sm font-black';
+      totalLabelEl.textContent = 'TOTAL PAGADO:';
+    } else if (isPartial) {
+      totalRow.className = pendingBalance > 0
+        ? 'flex justify-between p-2.5 bg-rose-700 text-white text-sm font-black'
+        : 'flex justify-between p-2.5 bg-black text-white text-sm font-black';
+      totalLabelEl.textContent = 'SALDO PENDIENTE:';
+    } else {
+      totalRow.className = 'flex justify-between p-2.5 bg-rose-700 text-white text-sm font-black';
+      totalLabelEl.textContent = 'FALTA PAGAR:';
+    }
+  }
+
+  // Words Total ("Son: ..." / "Falta abonar: ...")
   const wordsBox = document.getElementById('receipt-view-words-box');
   if (wordsBox) {
     if (receiptState.includeWords) {
       wordsBox.classList.remove('hidden');
-      setElText('receipt-view-words', numeroALetras(totalPaid, currency));
+      setElText(
+        'receipt-view-words-prefix',
+        !isPending ? 'Son:' : (isPartial ? 'Saldo pendiente:' : 'Falta abonar:')
+      );
+      setElText('receipt-view-words', numeroALetras(displayFinalAmount, currency));
     } else {
       wordsBox.classList.add('hidden');
     }
   }
 
-  // Payment Method & Alias
+  // Payment Method, Status Label & Alias
   setElText('receipt-view-payment-method', receiptState.paymentMethod || 'Transferencia Bancaria');
-  setElText('receipt-view-transaction-ref', receiptState.transactionRef || '-');
+  setElText(
+    'receipt-view-transaction-ref',
+    receiptState.transactionRef || (isPending ? (isPartial ? 'Pago parcial' : 'Pendiente') : '-')
+  );
+
+  const paymentHeadingEl = document.getElementById('receipt-view-payment-heading');
+  const paymentDotEl = document.getElementById('receipt-view-payment-dot');
+  const statusLabelEl = document.getElementById('receipt-view-status-label');
+
+  if (paymentHeadingEl) {
+    paymentHeadingEl.textContent = !isPending
+      ? 'Forma de Pago:'
+      : (isPartial ? 'Forma de Pago / Medio Habilitado:' : 'Medio de Pago Habilitado:');
+  }
+  if (paymentDotEl) {
+    paymentDotEl.className = !isPending
+      ? 'inline-block w-2 h-2 rounded-full bg-emerald-500'
+      : (isPartial ? 'inline-block w-2 h-2 rounded-full bg-amber-500' : 'inline-block w-2 h-2 rounded-full bg-rose-500');
+  }
+  if (statusLabelEl) {
+    if (!isPending) {
+      statusLabelEl.className = 'text-[10px] text-emerald-700 font-bold uppercase';
+      statusLabelEl.textContent = 'Estado: Cancelado / Al Día';
+    } else if (isPartial) {
+      statusLabelEl.className = 'text-[10px] text-amber-700 font-bold uppercase';
+      statusLabelEl.textContent = 'Estado: Pago Parcial • Falta Saldo';
+    } else {
+      statusLabelEl.className = 'text-[10px] text-rose-700 font-bold uppercase';
+      statusLabelEl.textContent = 'Estado: Falta Pago (Pendiente)';
+    }
+  }
   
   const aliasVal = issuerState.alias || 'chavow5.bna';
   const bankVal = issuerState.bank || 'Banco Nacion Argentina';
@@ -886,15 +1077,30 @@ function renderReceipt() {
       sigBox.classList.remove('hidden');
       setElText('receipt-view-sig-dev-name', (issuerState.name || 'DAVID RAMIREZ').toUpperCase());
       setElText('receipt-view-sig-dev-dni', issuerState.dni || '43416310');
+      setElText(
+        'receipt-view-sig-role',
+        !isPending
+          ? 'FIRMA DEL EMISOR / RECIBÍ CONFORME'
+          : (isPartial ? 'FIRMA DEL EMISOR / RECIBÍ PAGO PARCIAL' : 'FIRMA DEL EMISOR (PENDIENTE DE COBRO)')
+      );
     } else {
       sigBox.classList.add('hidden');
     }
   }
 
   // Update mobile bottom bar total
+  const mobileBarLabel = document.getElementById('mobile-bar-label');
   const mobileBarTotal = document.getElementById('mobile-bar-total');
+  if (mobileBarLabel) {
+    mobileBarLabel.textContent = !isPending
+      ? 'Total Pagado'
+      : (isPartial ? 'Saldo Pendiente' : 'Falta Pagar');
+  }
   if (mobileBarTotal) {
-    mobileBarTotal.textContent = formatCurrency(totalPaid, currency);
+    mobileBarTotal.textContent = formatCurrency(displayFinalAmount, currency);
+    mobileBarTotal.className = isPending
+      ? 'text-sm font-black font-mono text-rose-600'
+      : 'text-sm font-black font-mono text-emerald-700';
   }
 
   autoSaveDraft();
@@ -1171,11 +1377,19 @@ function setupEventListeners() {
   const receiptInputs = [
     { id: 'input-receipt-number', key: 'number' },
     { id: 'input-receipt-date', key: 'date' },
+    { id: 'input-receipt-due-date', key: 'dueDate' },
+    { id: 'input-paid-amount', key: 'paidAmount', isNum: true },
     { id: 'input-discount-val', key: 'discountVal', isNum: true },
     { id: 'input-discount-reason', key: 'discountReason' },
     { id: 'input-transaction-ref', key: 'transactionRef' },
     { id: 'input-receipt-notes', key: 'notes' }
   ];
+
+  // Payment Status Toggle Buttons (Cobrado vs Falta pago)
+  const btnCobrado = document.getElementById('btn-status-cobrado');
+  const btnFaltaPago = document.getElementById('btn-status-falta-pago');
+  if (btnCobrado) btnCobrado.addEventListener('click', () => setReceiptPaymentStatus('Cobrado'));
+  if (btnFaltaPago) btnFaltaPago.addEventListener('click', () => setReceiptPaymentStatus('Falta pago'));
 
   receiptInputs.forEach(({ id, key, isNum }) => {
     const el = document.getElementById(id);
@@ -1532,19 +1746,36 @@ function renderHistoryList() {
   listEl.innerHTML = history.map(item => {
     const total = calculateTotal(item);
     const curr = item.currency || '$';
+    const isPending = item.status === 'Falta pago';
+    const paidAmt = isPending ? Math.min(total, Math.max(0, Number(item.paidAmount) || 0)) : total;
+    const pendingAmt = isPending ? Math.max(0, total - paidAmt) : 0;
     const hasItems = Array.isArray(item.items) && item.items.length > 0;
     const firstItem = hasItems ? item.items[0] : { concept: item.concept, period: item.period };
     const itemsCount = hasItems ? item.items.length : 1;
     const itemsDesc = itemsCount > 1
-      ? `${firstItem.concept || 'Servicio'} <span class="text-emerald-700 font-semibold">(+${itemsCount - 1} concepto${itemsCount > 2 ? 's' : ''})</span>`
-      : `${firstItem.concept || 'Servicio'} • <span class="font-semibold">${firstItem.period || 'Período'}</span>`;
+      ? `${escapeHtml(firstItem.concept || 'Servicio')} <span class="text-emerald-700 font-semibold">(+${itemsCount - 1} concepto${itemsCount > 2 ? 's' : ''})</span>`
+      : `${escapeHtml(firstItem.concept || 'Servicio')} • <span class="font-semibold">${escapeHtml(firstItem.period || 'Período')}</span>`;
+
+    const statusBadgeHtml = isPending
+      ? (paidAmt > 0
+          ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300">⚠ Falta saldo</span>`
+          : `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 border border-rose-200">⏳ Falta pago</span>`)
+      : `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 border border-emerald-200">✓ Cobrado</span>`;
+
+    const amountDisplay = isPending
+      ? `<div class="text-right leading-tight">
+           <span class="font-mono font-black text-sm text-rose-700">${formatCurrency(pendingAmt, curr)}</span>
+           <p class="text-[10px] text-slate-400 font-mono">${paidAmt > 0 ? `de ${formatCurrency(total, curr)}` : 'Pendiente'}</p>
+         </div>`
+      : `<span class="font-mono font-black text-sm text-black">${formatCurrency(total, curr)}</span>`;
 
     return `
-      <div class="bg-white border border-slate-200 hover:border-emerald-300 rounded-xl p-3 flex items-center justify-between gap-3 shadow-sm transition">
+      <div class="bg-white border ${isPending ? 'border-rose-200 hover:border-rose-300' : 'border-slate-200 hover:border-emerald-300'} rounded-xl p-3 flex items-center justify-between gap-3 shadow-sm transition">
         <div class="min-w-0 flex-1">
-          <div class="flex items-center gap-2">
-            <span class="font-mono font-bold text-xs text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">${item.number || 'REC'}</span>
-            <span class="text-xs font-bold text-slate-800 truncate">${item.client?.name || 'Cliente sin nombre'}</span>
+          <div class="flex items-center flex-wrap gap-1.5">
+            <span class="font-mono font-bold text-xs text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">${escapeHtml(item.number || 'REC')}</span>
+            <span class="text-xs font-bold text-slate-800 truncate">${escapeHtml(item.client?.name || 'Cliente sin nombre')}</span>
+            ${statusBadgeHtml}
             <span class="text-[10px] text-slate-400 font-mono">${formatDate(item.date)}</span>
           </div>
           <p class="text-[11px] text-slate-600 truncate mt-0.5">
@@ -1552,12 +1783,12 @@ function renderHistoryList() {
           </p>
         </div>
         <div class="flex items-center gap-3 flex-shrink-0">
-          <span class="font-mono font-black text-sm text-black">${formatCurrency(total, curr)}</span>
+          ${amountDisplay}
           <div class="flex items-center gap-1">
-            <button type="button" class="btn-load-receipt p-1.5 rounded-lg text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 transition" data-id="${item.id}" title="Cargar este recibo en el editor">
+            <button type="button" class="btn-load-receipt p-1.5 rounded-lg text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 transition" data-id="${escapeHtmlAttr(item.id)}" title="Cargar este recibo en el editor">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
             </button>
-            <button type="button" class="btn-delete-receipt p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" data-id="${item.id}" title="Eliminar recibo">
+            <button type="button" class="btn-delete-receipt p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" data-id="${escapeHtmlAttr(item.id)}" title="Eliminar recibo">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
             </button>
           </div>

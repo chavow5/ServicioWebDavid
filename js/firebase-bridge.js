@@ -441,7 +441,16 @@ async function handleRecordReceiptInFirebase() {
   const discountVal = applyDiscount ? (Number(document.getElementById('input-discount-val')?.value) || 0) : 0;
   const totalAmount = Math.max(0, gross - discountVal);
 
-  if (totalAmount <= 0) {
+  const isPendingReceipt = document.getElementById('btn-status-falta-pago')?.getAttribute('aria-pressed') === 'true';
+  const paidInputVal = Math.max(0, Number(document.getElementById('input-paid-amount')?.value) || 0);
+  const amountToRecord = isPendingReceipt ? Math.min(totalAmount, paidInputVal) : totalAmount;
+
+  if (isPendingReceipt && amountToRecord <= 0) {
+    showBridgeToast('Este recibo está en "Falta Pago" ($0 abonado). Pasalo a "Cobrado" o ingresá la seña antes de registrar el pago.', 'error');
+    return;
+  }
+
+  if (amountToRecord <= 0) {
     showBridgeToast('El importe total del recibo debe ser mayor a 0', 'error');
     return;
   }
@@ -488,7 +497,7 @@ async function handleRecordReceiptInFirebase() {
     }
 
     await recordPayment(targetClient, {
-      amount: totalAmount,
+      amount: amountToRecord,
       currency,
       paymentDate,
       installmentLabel: firstPeriod || firstConcept || 'Cobro de servicio',

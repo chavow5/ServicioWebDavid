@@ -315,13 +315,48 @@
             </div>
           </div>
 
+          <!-- Estado del Pago: Cobrado vs Falta Pago -->
+          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/80 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-700">Estado del Pago</span>
+              <div class="inline-flex rounded-lg bg-slate-200/80 p-0.5 gap-0.5" role="group" aria-label="Estado del pago">
+                <button type="button" id="btn-status-cobrado" data-status="Cobrado" aria-pressed="true"
+                  class="px-3 py-1 rounded-md text-xs font-bold transition bg-emerald-600 text-white shadow-sm">
+                  ✓ Cobrado
+                </button>
+                <button type="button" id="btn-status-falta-pago" data-status="Falta pago" aria-pressed="false"
+                  class="px-3 py-1 rounded-md text-xs font-semibold transition text-slate-600 hover:text-slate-900">
+                  ⏳ Falta Pago
+                </button>
+              </div>
+            </div>
+
+            <!-- Opciones cuando Falta Pago está activo -->
+            <div id="box-pending-payment-inputs" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-rose-200/80">
+              <div>
+                <label class="block text-[11px] font-semibold text-rose-900 mb-0.5">
+                  Ya abonado / Seña (<span id="symbol-paid-currency">$</span>)
+                </label>
+                <input type="number" id="input-paid-amount" value="0" min="0" step="any"
+                  class="w-full text-xs px-2.5 py-1.5 border border-rose-300 bg-white rounded-lg focus:ring-2 focus:ring-rose-500 font-mono font-bold text-slate-800"
+                  placeholder="0 (si debe el total)">
+                <p class="text-[10px] text-rose-700 mt-0.5">Dejá en 0 si falta todo el pago, o poné la seña abonada.</p>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-rose-900 mb-0.5">Fecha límite / Vencimiento (Opcional)</label>
+                <input type="date" id="input-receipt-due-date"
+                  class="w-full text-xs px-2.5 py-1.5 border border-rose-300 bg-white rounded-lg focus:ring-2 focus:ring-rose-500">
+              </div>
+            </div>
+          </div>
+
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
             <div>
               <label class="block text-xs font-medium text-slate-600 mb-0.5">Nº de Recibo</label>
               <input type="text" id="input-receipt-number" value="12-100" class="w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 font-mono font-semibold" placeholder="12-100">
             </div>
             <div>
-              <label class="block text-xs font-medium text-slate-600 mb-0.5">Fecha de Cobro</label>
+              <label id="label-receipt-date" class="block text-xs font-medium text-slate-600 mb-0.5">Fecha de Cobro</label>
               <input type="date" id="input-receipt-date" class="w-full text-xs px-2 py-1.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500">
             </div>
             <div>
@@ -403,7 +438,7 @@
             </label>
             <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
               <input type="checkbox" id="check-include-paid-stamp" checked class="rounded text-emerald-600 focus:ring-emerald-500">
-              <span>Incluir sello oficial verde de "COBRADO / PAGADO"</span>
+              <span id="label-include-stamp">Incluir sello oficial de estado ("COBRADO" / "FALTA PAGO")</span>
             </label>
             <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
               <input type="checkbox" id="check-include-signatures" checked class="rounded text-emerald-600 focus:ring-emerald-500">
@@ -497,8 +532,8 @@
                   <!-- Right Header: Title, Number, Date, Status -->
                   <div class="col-span-5 p-3 flex flex-col justify-between text-right">
                     <div>
-                      <h2 class="text-xl font-black tracking-wider uppercase text-black leading-tight">RECIBO DE PAGO</h2>
-                      <p class="text-[10px] font-bold text-slate-600 uppercase tracking-wide">COMPROBANTE DE COBRO</p>
+                      <h2 id="receipt-view-doc-title" class="text-xl font-black tracking-wider uppercase text-black leading-tight">RECIBO DE PAGO</h2>
+                      <p id="receipt-view-doc-subtitle" class="text-[10px] font-bold text-slate-600 uppercase tracking-wide">COMPROBANTE DE COBRO</p>
                       <p class="text-base font-mono font-black text-black mt-1">
                         <span id="receipt-view-number">12-100</span>
                       </p>
@@ -507,9 +542,12 @@
                       <p class="text-[10px] font-bold text-black font-sans">
                         FECHA: <span id="receipt-view-date" class="font-mono">05/10/2026</span>
                       </p>
-                      <!-- Paid Stamp Badge -->
+                      <p id="receipt-view-due-date-row" class="hidden text-[10px] font-bold text-rose-700 font-sans">
+                        VENCIMIENTO: <span id="receipt-view-due-date" class="font-mono">-</span>
+                      </p>
+                      <!-- Status Stamp Badge -->
                       <div id="receipt-view-stamp" class="pt-1">
-                        <span class="inline-block px-2.5 py-0.5 rounded text-[11px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-800 border-2 border-emerald-600">
+                        <span id="receipt-view-stamp-badge" class="inline-block px-2.5 py-0.5 rounded text-[11px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-800 border-2 border-emerald-600">
                           ✓ COBRADO / PAGADO
                         </span>
                       </div>
@@ -522,7 +560,7 @@
                 <div class="border-2 border-t-0 border-black p-3 text-xs leading-relaxed bg-slate-50">
                   <div class="grid grid-cols-12 gap-2">
                     <div class="col-span-12 sm:col-span-7">
-                      <span class="text-slate-500 font-semibold text-[10px] uppercase">Recibí(mos) de:</span>
+                      <span id="receipt-view-client-label" class="text-slate-500 font-semibold text-[10px] uppercase">Recibí(mos) de:</span>
                       <p id="receipt-view-client-name" class="font-bold text-black text-sm uppercase">______________________</p>
                       <p id="receipt-view-client-city" class="text-slate-700 text-[11px]">-</p>
                     </div>
@@ -555,9 +593,9 @@
                 <!-- Payment Method & Transaction Reference Box -->
                 <div class="border-2 border-black p-3 bg-white grid grid-cols-12 gap-3 text-xs">
                   <div class="col-span-7 space-y-1">
-                    <p class="text-[11px] font-semibold text-slate-600 uppercase tracking-wide">Forma de Pago:</p>
+                    <p id="receipt-view-payment-heading" class="text-[11px] font-semibold text-slate-600 uppercase tracking-wide">Forma de Pago:</p>
                     <p class="font-bold text-black text-xs flex items-center gap-1.5">
-                      <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
+                      <span id="receipt-view-payment-dot" class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
                       <span id="receipt-view-payment-method">Transferencia Bancaria</span>
                     </p>
                     <p class="text-[11px] text-slate-700" id="receipt-view-alias-box">
@@ -588,13 +626,13 @@
                 
                 <!-- Words Total ("Son: ...") -->
                 <div id="receipt-view-words-box" class="p-2.5 border-2 border-black bg-slate-50 text-xs">
-                  <span class="font-bold text-black uppercase">Son:</span>
+                  <span id="receipt-view-words-prefix" class="font-bold text-black uppercase">Son:</span>
                   <span id="receipt-view-words" class="font-medium text-slate-800">Cuarenta y cinco mil pesos con 00/100</span>
                 </div>
 
                 <!-- Totals Breakdown Box -->
                 <div class="flex justify-end">
-                  <div class="w-72 border-2 border-black divide-y-2 divide-black text-xs font-sans">
+                  <div class="w-80 border-2 border-black divide-y-2 divide-black text-xs font-sans">
                     
                     <!-- Subtotal Row -->
                     <div class="flex justify-between p-2 bg-slate-50">
@@ -611,9 +649,21 @@
                       <span id="receipt-view-discount-amount" class="font-mono font-bold text-emerald-700">- $ 0,00</span>
                     </div>
 
-                    <!-- Total Paid Row (Prominent) -->
-                    <div class="flex justify-between p-2.5 bg-black text-white text-sm font-black">
-                      <span class="uppercase tracking-wider">TOTAL PAGADO:</span>
+                    <!-- Total Service Row (visible only on partial payment) -->
+                    <div id="receipt-view-total-service-row" class="hidden flex justify-between p-2 bg-white text-slate-800">
+                      <span class="font-bold uppercase">Total del Servicio:</span>
+                      <span id="receipt-view-total-service" class="font-mono font-bold text-black">$ 0,00</span>
+                    </div>
+
+                    <!-- Paid / Seña Row (visible only on partial payment) -->
+                    <div id="receipt-view-paid-row" class="hidden flex justify-between p-2 bg-emerald-50 text-emerald-900">
+                      <span class="font-bold uppercase">Abonado / Seña:</span>
+                      <span id="receipt-view-paid-amount" class="font-mono font-bold text-emerald-700">- $ 0,00</span>
+                    </div>
+
+                    <!-- Final Total Row (Paid or Pending Balance) -->
+                    <div id="receipt-view-total-row" class="flex justify-between p-2.5 bg-black text-white text-sm font-black">
+                      <span id="receipt-view-total-label" class="uppercase tracking-wider">TOTAL PAGADO:</span>
                       <span id="receipt-view-total" class="font-mono text-base font-black">$ 45.000,00</span>
                     </div>
 
@@ -628,7 +678,7 @@
                     </div>
                     <div class="border-t-2 border-black pt-2">
                       <p class="font-bold text-xs uppercase text-black" id="receipt-view-sig-dev-name">DAVID RAMIREZ</p>
-                      <p class="text-[11px] text-slate-700 font-semibold uppercase">FIRMA DEL EMISOR / RECIBÍ CONFORME</p>
+                      <p id="receipt-view-sig-role" class="text-[11px] text-slate-700 font-semibold uppercase">FIRMA DEL EMISOR / RECIBÍ CONFORME</p>
                       <p class="text-[10px] text-slate-600 font-mono">DNI/CUIT: <span id="receipt-view-sig-dev-dni">43416310</span></p>
                     </div>
                   </div>
@@ -665,7 +715,7 @@
   <!-- Mobile Sticky Bottom Bar -->
   <aside id="mobile-bottom-bar" class="lg:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200 px-4 py-2.5 z-20 shadow-lg flex items-center justify-between no-print transition-all">
     <div class="leading-tight">
-      <span class="text-[10px] text-slate-500 uppercase font-semibold">Total Pagado</span>
+      <span id="mobile-bar-label" class="text-[10px] text-slate-500 uppercase font-semibold">Total Pagado</span>
       <p id="mobile-bar-total" class="text-sm font-black font-mono text-emerald-700">$ 45.000,00</p>
     </div>
     <div class="flex items-center gap-2">
