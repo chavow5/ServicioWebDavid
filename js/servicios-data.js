@@ -77,6 +77,66 @@ const BASE_ITEMS_DEFAULT = [
   }
 ];
 
+// Bloques Rápidos específicos para Ecommerce Tienda Nube (clic para sumar sin borrar)
+const TIENDANUBE_ITEMS_DEFAULT = [
+  {
+    id: 'tn-setup-base',
+    icon: '☁️',
+    shortLabel: 'Config. Inicial',
+    name: 'Configuración inicial y puesta en marcha de Tienda Nube',
+    observations: 'Armado de cuenta, plantilla personalizada con identidad visual, categorías, páginas institucionales y pruebas de compra.',
+    price: 130000,
+    priceUsd: 100,
+    isSetup: true
+  },
+  {
+    id: 'tn-pagos-envios',
+    icon: '💳',
+    shortLabel: 'Pagos + Envíos',
+    name: 'Integración de Medios de Pago y Logística en Tienda Nube',
+    observations: 'Vinculación de Mercado Pago, transferencias con descuento, cuotas y configuración de correos / puntos de retiro.',
+    price: 35000,
+    priceUsd: 25
+  },
+  {
+    id: 'tn-carga-productos',
+    icon: '📦',
+    shortLabel: 'Carga Productos',
+    name: 'Carga inicial de catálogo de productos (fotos, variantes y stock)',
+    observations: 'Organización de categorías, talles/colores, descripciones optimizadas, precios y control de stock inicial.',
+    price: 30000,
+    priceUsd: 22
+  },
+  {
+    id: 'tn-banners',
+    icon: '🎨',
+    shortLabel: 'Banners / Marca',
+    name: 'Diseño de banners principales y estética de marca',
+    observations: 'Placas promocionales para portada (PC y celular), paleta de colores, tipografía y botones de WhatsApp.',
+    price: 25000,
+    priceUsd: 20
+  },
+  {
+    id: 'tn-dominio',
+    icon: '🌐',
+    shortLabel: 'Dominio Propio',
+    name: 'Vinculación de Dominio propio (.com / .com.ar) y SSL',
+    observations: 'Configuración de registros DNS en NIC.ar / registrador y verificación segura HTTPS en Tienda Nube.',
+    price: 20000,
+    priceUsd: 15
+  },
+  {
+    id: 'tn-mensual',
+    icon: '🔄',
+    shortLabel: 'Mantención / Mes',
+    name: 'Mantención Mensual Tienda Nube (Soporte, banners y actualizaciones)',
+    observations: 'Soporte técnico prioritario, cambios de precios/banners, promociones mensuales y control operativo. Plan de Tienda Nube aparte.',
+    price: 40000,
+    priceUsd: 30,
+    isMonthly: true
+  }
+];
+
 // Catálogo por defecto oficial
 const SERVICIOS_DEFAULT = [
   {
@@ -353,10 +413,56 @@ function getBaseItemById(id) {
   return getBaseItemsCatalog().find(item => item.id === id) || null;
 }
 
+function getTiendaNubeItems() {
+  const tnService = getServicioById('ecommerce-tiendanube');
+  return TIENDANUBE_ITEMS_DEFAULT.map(item => {
+    if (item.id === 'tn-setup-base' && tnService) {
+      return { ...item, price: Number(tnService.setupPrice) || item.price, priceUsd: Number(tnService.setupPriceUsd) || item.priceUsd };
+    }
+    if (item.id === 'tn-mensual' && tnService) {
+      return { ...item, price: Number(tnService.monthlyPrice) || item.price, priceUsd: Number(tnService.monthlyPriceUsd) || item.priceUsd };
+    }
+    return { ...item };
+  });
+}
+
+// Convierte entradas rápidas de precio: "40k" -> 40000, "130.5k" -> 130500, "130.000" -> 130000
+function parseQuickPrice(raw) {
+  if (typeof raw === 'number') return Number.isFinite(raw) ? Math.max(0, raw) : 0;
+  let str = String(raw ?? '').trim().toLowerCase().replace(/\$/g, '').replace(/usd/g, '').replace(/\s+/g, '');
+  if (!str) return 0;
+
+  const hasK = str.endsWith('k');
+  if (hasK) {
+    str = str.slice(0, -1).replace(',', '.');
+    const num = parseFloat(str);
+    return Number.isFinite(num) ? Math.max(0, Math.round(num * 1000)) : 0;
+  }
+
+  // Formato con miles argentinos tipo 130.000 o 1.250.000
+  if (/^\d{1,3}(\.\d{3})+$/.test(str)) {
+    str = str.replace(/\./g, '');
+  } else {
+    str = str.replace(',', '.');
+  }
+
+  const num = parseFloat(str);
+  return Number.isFinite(num) ? Math.max(0, num) : 0;
+}
+
+function formatShortPrice(amount, isUsd = false) {
+  const n = Number(amount) || 0;
+  if (isUsd) return `USD ${n}`;
+  if (n >= 1000 && n % 1000 === 0) return `$${n / 1000}k`;
+  if (n >= 1000 && n % 100 === 0) return `$${(n / 1000).toFixed(1)}k`;
+  return `$${new Intl.NumberFormat('es-AR').format(n)}`;
+}
+
 // Exportar globalmente para todos los scripts
 window.ServiciosData = {
   DEFAULT: SERVICIOS_DEFAULT,
   BASE_ITEMS_DEFAULT,
+  TIENDANUBE_ITEMS_DEFAULT,
   getAll: getServiciosCatalog,
   saveAll: saveServiciosCatalog,
   reset: resetServiciosCatalog,
@@ -364,6 +470,9 @@ window.ServiciosData = {
   getBaseItems: getBaseItemsCatalog,
   saveBaseItems: saveBaseItemsCatalog,
   resetBaseItems: resetBaseItemsCatalog,
-  getBaseItemById
+  getBaseItemById,
+  getTiendaNubeItems,
+  parseQuickPrice,
+  formatShortPrice
 };
 

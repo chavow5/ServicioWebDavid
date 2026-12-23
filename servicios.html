@@ -440,33 +440,41 @@
               </div>
             </div>
 
-            <!-- Price Breakdown Box -->
-            <div class="p-4 bg-slate-50/80 border-b border-slate-100 space-y-2">
+            <!-- Price Breakdown Box (Edición Inline Instantánea) -->
+            <div class="p-4 bg-slate-50/80 border-b border-slate-100 space-y-2.5" data-card-price-box="${item.id}">
               ${!isHosting ? `
-                <div class="flex items-center justify-between">
-                  <span class="text-xs text-slate-500">Subida de Proyecto (Setup):</span>
-                  <span class="text-xs font-bold text-slate-800 font-mono">${setupDisplay}</span>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-medium text-slate-600 whitespace-nowrap">${item.id === 'ecommerce-tiendanube' ? 'Config. Inicial:' : 'Subida (Setup):'}</span>
+                  <div class="flex items-center gap-1">
+                    <button type="button" class="btn-srv-inline-step quick-chip-btn px-1.5 py-1 text-[11px] font-mono font-bold rounded-md border border-slate-200 bg-white hover:bg-slate-100 text-slate-700" data-service-id="${item.id}" data-field="${activeCurrency === 'ARS' ? 'setupPrice' : 'setupPriceUsd'}" data-delta="${activeCurrency === 'ARS' ? -10000 : -10}">−</button>
+                    <input type="text" inputmode="decimal" class="srv-inline-price quick-price-input w-24 text-xs font-mono font-bold text-right px-2 py-1 border border-slate-300 bg-white rounded-md focus:ring-2 focus:ring-sky-500 text-slate-900" data-service-id="${item.id}" data-field="${activeCurrency === 'ARS' ? 'setupPrice' : 'setupPriceUsd'}" value="${activeCurrency === 'ARS' ? (Number(item.setupPrice) || 0) : (Number(item.setupPriceUsd) || 0)}" title="Cambiar precio (soporta ej. 130k)">
+                    <button type="button" class="btn-srv-inline-step quick-chip-btn px-1.5 py-1 text-[11px] font-mono font-bold rounded-md border border-slate-200 bg-white hover:bg-slate-100 text-slate-700" data-service-id="${item.id}" data-field="${activeCurrency === 'ARS' ? 'setupPrice' : 'setupPriceUsd'}" data-delta="${activeCurrency === 'ARS' ? 10000 : 10}">+</button>
+                  </div>
                 </div>
-                <div class="flex items-center justify-between bg-sky-50/80 p-2 rounded-lg border border-sky-100">
-                  <span class="text-xs font-bold text-sky-900 flex items-center gap-1">
-                    <span>🔄 Abono Mensual:</span>
-                  </span>
-                  <span class="text-sm font-extrabold text-sky-600 font-mono">${monthlyDisplay} <span class="text-[10px] font-normal text-sky-700">/mes</span></span>
+                <div class="flex items-center justify-between gap-2 bg-sky-50/80 p-2 rounded-lg border border-sky-100">
+                  <span class="text-xs font-bold text-sky-900 whitespace-nowrap">${item.id === 'ecommerce-tiendanube' ? 'Mantención / Mes:' : 'Abono Mensual:'}</span>
+                  <div class="flex items-center gap-1">
+                    <button type="button" class="btn-srv-inline-step quick-chip-btn px-1.5 py-1 text-[11px] font-mono font-bold rounded-md border border-sky-200 bg-white hover:bg-sky-100 text-sky-800" data-service-id="${item.id}" data-field="${activeCurrency === 'ARS' ? 'monthlyPrice' : 'monthlyPriceUsd'}" data-delta="${activeCurrency === 'ARS' ? -5000 : -5}">−</button>
+                    <input type="text" inputmode="decimal" class="srv-inline-price quick-price-input w-24 text-xs font-mono font-extrabold text-right px-2 py-1 border border-sky-300 bg-white rounded-md focus:ring-2 focus:ring-sky-500 text-sky-700" data-service-id="${item.id}" data-field="${activeCurrency === 'ARS' ? 'monthlyPrice' : 'monthlyPriceUsd'}" value="${activeCurrency === 'ARS' ? (Number(item.monthlyPrice) || 0) : (Number(item.monthlyPriceUsd) || 0)}" title="Cambiar abono mensual (soporta ej. 40k)">
+                    <button type="button" class="btn-srv-inline-step quick-chip-btn px-1.5 py-1 text-[11px] font-mono font-bold rounded-md border border-sky-200 bg-white hover:bg-sky-100 text-sky-800" data-service-id="${item.id}" data-field="${activeCurrency === 'ARS' ? 'monthlyPrice' : 'monthlyPriceUsd'}" data-delta="${activeCurrency === 'ARS' ? 5000 : 5}">+</button>
+                  </div>
                 </div>
               ` : `
-                <div class="bg-emerald-50 p-2.5 rounded-lg border border-emerald-200 text-center">
+                <div class="bg-emerald-50 p-2.5 rounded-lg border border-emerald-200 text-center space-y-1.5">
                   <div class="text-[11px] font-bold text-emerald-800 uppercase">Tarifa Oficial Hosting Cloud + SSL</div>
-                  <div class="text-xl font-extrabold text-emerald-600 font-mono">${monthlyDisplay}</div>
-                  <div class="text-[10px] text-emerald-700">Certificado SSL oficial incluido</div>
+                  <div class="flex items-center justify-center gap-1">
+                    <button type="button" class="btn-srv-inline-step quick-chip-btn px-2 py-1 text-xs font-mono font-bold rounded-md border border-emerald-300 bg-white hover:bg-emerald-100 text-emerald-800" data-service-id="${item.id}" data-field="${activeCurrency === 'ARS' ? 'monthlyPrice' : 'monthlyPriceUsd'}" data-delta="${activeCurrency === 'ARS' ? -2000 : -2}">−</button>
+                    <input type="text" inputmode="decimal" class="srv-inline-price quick-price-input w-28 text-sm font-mono font-extrabold text-center px-2 py-1 border border-emerald-300 bg-white rounded-md focus:ring-2 focus:ring-emerald-500 text-emerald-700" data-service-id="${item.id}" data-field="${activeCurrency === 'ARS' ? 'monthlyPrice' : 'monthlyPriceUsd'}" value="${activeCurrency === 'ARS' ? (Number(item.monthlyPrice) || 0) : (Number(item.monthlyPriceUsd) || 0)}">
+                    <button type="button" class="btn-srv-inline-step quick-chip-btn px-2 py-1 text-xs font-mono font-bold rounded-md border border-emerald-300 bg-white hover:bg-emerald-100 text-emerald-800" data-service-id="${item.id}" data-field="${activeCurrency === 'ARS' ? 'monthlyPrice' : 'monthlyPriceUsd'}" data-delta="${activeCurrency === 'ARS' ? 2000 : 2}">+</button>
+                  </div>
+                  <div class="text-[10px] text-emerald-700">${activeCurrency === 'ARS' ? 'Pesos ARS / mes (ref. 20 USD)' : 'USD / mes • SSL incluido'}</div>
                 </div>
               `}
 
-              ${!isHosting && item.fullPrice ? `
-                <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1">
-                  <span>Opción Proyecto Completo:</span>
-                  <span class="font-mono">${fullDisplay}</span>
-                </div>
-              ` : ''}
+              <div class="flex items-center justify-between text-[11px] text-slate-400 pt-0.5">
+                <span>${!isHosting && item.fullPrice ? `Pago único: <span class="font-mono text-slate-600">${fullDisplay}</span>` : 'Edición instantánea'}</span>
+                <span class="srv-saved-badge text-[10px] font-bold text-emerald-600 opacity-0 transition-opacity" data-saved-for="${item.id}">Guardado ✓</span>
+              </div>
             </div>
 
             <!-- Action Buttons Footer -->
@@ -491,15 +499,73 @@
                 </a>
               </div>
 
-              <!-- Editar Tarifa -->
+              <!-- Editar Textos / Detalle -->
               <button type="button" onclick="openEditModal('${item.id}')" class="w-full py-1 text-[11px] text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded transition font-medium text-center">
-                ✏️ Modificar Precios o Textos
+                Editar textos y alcance
               </button>
             </div>
 
           </div>
         `;
       }).join('');
+
+      attachInlineCatalogPriceHandlers(container);
+    }
+
+    function updateCatalogPriceField(serviceId, field, newVal) {
+      const list = window.ServiciosData.getAll();
+      const idx = list.findIndex(s => s.id === serviceId);
+      if (idx === -1) return;
+      const safeVal = Math.max(0, Number(newVal) || 0);
+      list[idx][field] = safeVal;
+      window.ServiciosData.saveAll(list);
+
+      const badge = document.querySelector(`.srv-saved-badge[data-saved-for="${serviceId}"]`);
+      if (badge) {
+        badge.classList.remove('opacity-0');
+        clearTimeout(badge._hideTimer);
+        badge._hideTimer = setTimeout(() => badge.classList.add('opacity-0'), 1400);
+      }
+    }
+
+    function attachInlineCatalogPriceHandlers(container) {
+      container.querySelectorAll('.srv-inline-price').forEach(input => {
+        input.addEventListener('focus', () => input.select());
+        const commit = (normalize) => {
+          const raw = input.value.trim();
+          const parsed = window.ServiciosData?.parseQuickPrice
+            ? window.ServiciosData.parseQuickPrice(raw)
+            : (Number(raw) || 0);
+          if (normalize || /^\d+([.,]\d+)?k$/i.test(raw)) {
+            input.value = String(parsed);
+          }
+          updateCatalogPriceField(input.dataset.serviceId, input.dataset.field, parsed);
+        };
+        input.addEventListener('input', () => commit(false));
+        input.addEventListener('blur', () => commit(true));
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            commit(true);
+            input.blur();
+          }
+        });
+      });
+
+      container.querySelectorAll('.btn-srv-inline-step').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const serviceId = btn.dataset.serviceId;
+          const field = btn.dataset.field;
+          const delta = Number(btn.dataset.delta) || 0;
+          const input = container.querySelector(`.srv-inline-price[data-service-id="${serviceId}"][data-field="${field}"]`);
+          const current = window.ServiciosData?.parseQuickPrice
+            ? window.ServiciosData.parseQuickPrice(input?.value || 0)
+            : (Number(input?.value) || 0);
+          const next = Math.max(0, current + delta);
+          if (input) input.value = String(next);
+          updateCatalogPriceField(serviceId, field, next);
+        });
+      });
     }
 
     // Modal logic

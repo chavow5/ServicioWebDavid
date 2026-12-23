@@ -95,6 +95,8 @@ const DEFAULT_QUOTE = {
 let issuerState = { ...DEFAULT_ISSUER };
 let quoteState = { ...DEFAULT_QUOTE };
 let isHistoryUnlocked = false;
+let currentQuoteMode = 'monthly';
+let activeBlocksTab = 'tiendanube';
 
 // -------------------------------------------------------------
 // Initialization
@@ -109,10 +111,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const sParam = urlParams.get('service');
   const mParam = urlParams.get('mode') || 'monthly';
   if (sParam) {
+    currentQuoteMode = mParam;
     applyServiceToQuote(sParam, mParam);
   }
 
   renderAll();
+  renderExpressServiceChips();
+  syncExpressPriceControls();
   renderBaseItemsChips();
   updateHistoryBadge();
   switchMobileTab('editor');
@@ -331,48 +336,71 @@ function renderItemsTable() {
   if (!editorContainer) return;
   editorContainer.innerHTML = '';
 
+  const isUsd = (quoteState.currency === 'USD $');
+  const stepSmall = isUsd ? 5 : 5000;
+  const stepBig = isUsd ? 10 : 10000;
+  const labelSmall = isUsd ? '5' : '5k';
+  const labelBig = isUsd ? '10' : '10k';
+
   quoteState.items.forEach((item, index) => {
     const rowSubtotal = (Number(item.quantity) || 0) * (Number(item.unitPrice) || 0) * (1 - (Number(item.discount) || 0) / 100);
+    const hasObs = Boolean((item.observations || '').trim());
 
     const div = document.createElement('div');
-    div.className = 'p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2 relative group hover:border-slate-300 transition';
+    div.className = 'p-3 bg-slate-50/90 border border-slate-200 rounded-xl space-y-2 relative group hover:border-slate-300 transition';
     div.innerHTML = `
       <div class="flex items-center justify-between gap-2">
-        <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Ítem #${index + 1}</span>
-        <button type="button" class="btn-delete-item text-slate-400 hover:text-rose-600 p-1.5 hover:bg-rose-50 rounded-lg transition" data-index="${index}" title="Eliminar ítem">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-        </button>
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Ítem #${index + 1}</span>
+          <button type="button" class="btn-toggle-item-obs text-[10px] font-semibold px-1.5 py-0.5 rounded border border-slate-200 bg-white text-slate-500 hover:text-sky-700 hover:border-sky-300 transition" data-index="${index}">
+            ${hasObs ? 'Ocultar nota' : '+ Nota'}
+          </button>
+        </div>
+        <div class="flex items-center gap-0.5">
+          <button type="button" class="btn-duplicate-item text-slate-400 hover:text-sky-600 p-1 hover:bg-sky-50 rounded-md transition" data-index="${index}" title="Duplicar ítem">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+          </button>
+          <button type="button" class="btn-delete-item text-slate-400 hover:text-rose-600 p-1 hover:bg-rose-50 rounded-md transition" data-index="${index}" title="Eliminar ítem">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          </button>
+        </div>
       </div>
       <div>
-        <input type="text" value="${escapeHtml(item.description)}" class="item-desc-input w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 font-medium" data-index="${index}" placeholder="Descripción del servicio o producto...">
+        <input type="text" value="${escapeHtml(item.description)}" class="item-desc-input w-full text-xs px-2.5 py-1.5 border border-slate-300 bg-white rounded-lg focus:ring-2 focus:ring-sky-500 font-semibold text-slate-800" data-index="${index}" placeholder="Descripción del servicio o producto...">
       </div>
-      <div>
-        <label class="block text-[10px] font-medium text-slate-500 mb-0.5">Observaciones del ítem</label>
-        <textarea rows="2" class="item-observations-input w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500" data-index="${index}" placeholder="Ej.: Incluye soporte técnico...">${escapeHtml(item.observations || '')}</textarea>
+      <div class="item-obs-wrap ${hasObs ? '' : 'hidden'}" data-index="${index}">
+        <textarea rows="1" class="item-observations-input w-full text-xs px-2.5 py-1.5 border border-slate-300 bg-white rounded-lg focus:ring-2 focus:ring-sky-500 text-slate-600" data-index="${index}" placeholder="Observaciones del ítem...">${escapeHtml(item.observations || '')}</textarea>
       </div>
-      <div class="grid grid-cols-2 sm:grid-cols-12 gap-2.5 items-end">
-        <div class="col-span-1 sm:col-span-3">
+      <div class="grid grid-cols-2 sm:grid-cols-12 gap-2 items-end">
+        <div class="col-span-1 sm:col-span-2">
           <label class="block text-[10px] font-medium text-slate-500 mb-0.5">Cant.</label>
-          <input type="number" step="0.5" min="0" inputmode="decimal" value="${item.quantity}" class="item-qty-input w-full text-xs px-2 py-1.5 border border-slate-300 rounded-lg text-center" data-index="${index}">
+          <input type="number" step="0.5" min="0" inputmode="decimal" value="${item.quantity}" class="item-qty-input w-full text-xs px-2 py-1.5 border border-slate-300 bg-white rounded-lg text-center tabular-nums" data-index="${index}">
         </div>
         <div class="col-span-1 sm:col-span-2">
           <label class="block text-[10px] font-medium text-slate-500 mb-0.5">% Desc</label>
-          <input type="number" step="1" min="0" max="100" inputmode="numeric" value="${item.discount || 0}" class="item-disc-input w-full text-xs px-2 py-1.5 border border-slate-300 rounded-lg text-center" data-index="${index}">
+          <input type="number" step="1" min="0" max="100" inputmode="numeric" value="${item.discount || 0}" class="item-disc-input w-full text-xs px-2 py-1.5 border border-slate-300 bg-white rounded-lg text-center tabular-nums" data-index="${index}">
         </div>
-        <div class="col-span-1 sm:col-span-4">
-          <label class="block text-[10px] font-medium text-slate-500 mb-0.5">Precio Uni.</label>
-          <input type="number" step="100" min="0" inputmode="decimal" value="${item.unitPrice}" class="item-price-input w-full text-xs px-2 py-1.5 border border-slate-300 rounded-lg font-mono text-right" data-index="${index}">
+        <div class="col-span-1 sm:col-span-5">
+          <label class="block text-[10px] font-medium text-slate-500 mb-0.5">Precio Uni. <span class="text-slate-400 font-normal">(ej. 40k)</span></label>
+          <input type="text" inputmode="decimal" value="${Number(item.unitPrice) || 0}" class="item-price-input quick-price-input w-full text-xs px-2 py-1.5 border border-slate-300 bg-white rounded-lg font-mono font-bold text-right text-slate-900" data-index="${index}">
         </div>
-        <div class="col-span-1 sm:col-span-3 text-right bg-slate-100/70 sm:bg-transparent p-1.5 sm:p-0 rounded-lg">
+        <div class="col-span-1 sm:col-span-3 text-right bg-white sm:bg-transparent p-1.5 sm:p-0 rounded-lg border border-slate-200 sm:border-0">
           <label class="block text-[10px] font-medium text-slate-500 mb-0.5">Subtotal</label>
-          <span data-index="${index}" class="item-subtotal text-xs font-mono font-bold text-slate-800 leading-tight block truncate">${formatCurrency(rowSubtotal, quoteState.currency)}</span>
+          <span data-index="${index}" class="item-subtotal text-xs font-mono font-bold text-slate-900 leading-tight block truncate">${formatCurrency(rowSubtotal, quoteState.currency)}</span>
         </div>
+      </div>
+      <div class="flex flex-wrap items-center justify-end gap-1 pt-0.5">
+        <button type="button" class="btn-item-price-step quick-chip-btn px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded border border-slate-200 bg-white hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 text-slate-600" data-index="${index}" data-delta="${-stepBig}">-${labelBig}</button>
+        <button type="button" class="btn-item-price-step quick-chip-btn px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded border border-slate-200 bg-white hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 text-slate-600" data-index="${index}" data-delta="${-stepSmall}">-${labelSmall}</button>
+        <button type="button" class="btn-item-price-step quick-chip-btn px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded border border-slate-200 bg-white hover:bg-sky-50 hover:text-sky-700 hover:border-sky-300 text-slate-700" data-index="${index}" data-delta="${stepSmall}">+${labelSmall}</button>
+        <button type="button" class="btn-item-price-step quick-chip-btn px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded border border-slate-200 bg-white hover:bg-sky-50 hover:text-sky-700 hover:border-sky-300 text-slate-700" data-index="${index}" data-delta="${stepBig}">+${labelBig}</button>
       </div>
     `;
     editorContainer.appendChild(div);
   });
 
   renderPrintedItemsTable();
+  syncExpressPriceControls();
 }
 
 function renderPrintedItemsTable() {
@@ -694,6 +722,7 @@ function setupEventListeners() {
   if (selCurrency) {
     selCurrency.addEventListener('change', (e) => {
       quoteState.currency = e.target.value;
+      renderExpressServiceChips();
       renderBaseItemsChips();
       renderItemsTable();
       renderTotals();
@@ -806,23 +835,37 @@ function setupEventListeners() {
   }
 
   // Service Pack Templates (David Ramirez Core Business Model)
-  let currentQuoteMode = 'monthly';
   document.querySelectorAll('.btn-quote-mode').forEach(btn => {
     btn.addEventListener('click', () => {
       currentQuoteMode = btn.dataset.mode || 'monthly';
-      document.querySelectorAll('.btn-quote-mode').forEach(b => {
-        b.className = 'btn-quote-mode px-2 py-0.5 rounded text-[10px] font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-100';
-      });
-      btn.className = 'btn-quote-mode px-2 py-0.5 rounded text-[10px] font-bold bg-sky-600 text-white shadow-xs';
+      updateQuoteModeButtons();
+      if (quoteState.activeServiceId) {
+        applyServiceToQuote(quoteState.activeServiceId, currentQuoteMode);
+      }
     });
   });
 
-  document.querySelectorAll('.btn-load-service-pack').forEach(btn => {
+  // Express Blocks Tab Switcher (Tienda Nube vs Web a Medida)
+  document.querySelectorAll('[data-blocks-tab]').forEach(btn => {
     btn.addEventListener('click', () => {
-      const sId = btn.dataset.service;
-      applyServiceToQuote(sId, currentQuoteMode);
+      activeBlocksTab = btn.dataset.blocksTab || 'tiendanube';
+      updateBlocksTabButtons();
+      renderBaseItemsChips();
     });
   });
+
+  // Express Direct Price Inputs (Setup + Monthly)
+  setupExpressPriceControls();
+
+  // Cross-document 1-click Handoff (Presupuesto -> Contrato / Recibo)
+  const btnToContract = document.getElementById('btn-send-to-contract');
+  if (btnToContract) {
+    btnToContract.addEventListener('click', () => navigateWithCurrentOffer('contrato.html'));
+  }
+  const btnToReceipt = document.getElementById('btn-send-to-receipt');
+  if (btnToReceipt) {
+    btnToReceipt.addEventListener('click', () => navigateWithCurrentOffer('recibo.html'));
+  }
 
   // Legacy item Presets
   document.querySelectorAll('.btn-preset-item').forEach(btn => {
@@ -844,13 +887,23 @@ function setupEventListeners() {
     });
   });
 
-  // Apply service pack to quote (with technical breakdown using David's editable base items)
+  // Apply service pack to quote (with clean Tienda Nube copy & technical breakdown)
   window.applyServiceToQuote = function(serviceId, mode = 'monthly') {
     if (!window.ServiciosData) return;
     const service = window.ServiciosData.getById(serviceId);
     if (!service) return;
 
+    quoteState.activeServiceId = service.id;
+    currentQuoteMode = mode;
+    updateQuoteModeButtons();
+
+    // Auto-select matching quick blocks tab
+    activeBlocksTab = (service.id === 'ecommerce-tiendanube') ? 'tiendanube' : 'web';
+    updateBlocksTabButtons();
+
     const isUsd = (quoteState.currency === 'USD $');
+    const isTiendaNube = (service.id === 'ecommerce-tiendanube');
+    const isCustomHosting = service.includesHosting !== false;
     const getBase = (id) => window.ServiciosData.getBaseItemById ? window.ServiciosData.getBaseItemById(id) : null;
     const basePrice = (item) => (!item ? 0 : (isUsd ? (Number(item.priceUsd) || 0) : (Number(item.price) || 0)));
 
@@ -872,6 +925,7 @@ function setupEventListeners() {
         baseSum += p;
         items.push({
           id: now,
+          itemRole: 'setup-part',
           description: cfgItem.name,
           observations: cfgItem.observations || '',
           quantity: 1,
@@ -885,6 +939,7 @@ function setupEventListeners() {
         baseSum += p;
         items.push({
           id: now + 1,
+          itemRole: 'setup-part',
           description: devDeployItem.name,
           observations: devDeployItem.observations || '',
           quantity: 1,
@@ -898,6 +953,7 @@ function setupEventListeners() {
         baseSum += p;
         items.push({
           id: now + 2,
+          itemRole: 'setup-part',
           description: dbItem.name,
           observations: dbItem.observations || '',
           quantity: 1,
@@ -911,6 +967,7 @@ function setupEventListeners() {
 
       items.push({
         id: now + 3,
+        itemRole: 'setup',
         description: `Desarrollo y maquetación responsive: ${service.name}`,
         observations: service.shortDesc || '',
         quantity: 1,
@@ -921,6 +978,7 @@ function setupEventListeners() {
       if (prodItem) {
         items.push({
           id: now + 4,
+          itemRole: 'setup-part',
           description: prodItem.name,
           observations: prodItem.observations || '',
           quantity: 1,
@@ -932,10 +990,45 @@ function setupEventListeners() {
       return items;
     };
 
+    const buildMonthlyItem = (monthlyTarget) => {
+      if (isTiendaNube) {
+        return {
+          id: Date.now() + 10,
+          itemRole: 'monthly',
+          description: 'Mantención Mensual: Ecommerce Tienda Nube (Soporte, banners y actualizaciones)',
+          observations: 'Soporte técnico, actualización de banners, promos y ajustes operativos. La suscripción del plan Tienda Nube corre aparte por cuenta del cliente.',
+          quantity: 1,
+          unitPrice: monthlyTarget,
+          discount: 0
+        };
+      }
+      if (!isCustomHosting) {
+        return {
+          id: Date.now() + 10,
+          itemRole: 'monthly',
+          description: `Mantención Mensual: ${service.name} (Soporte y actualizaciones)`,
+          observations: service.hostingText || 'Soporte técnico y mantenimiento mensual.',
+          quantity: 1,
+          unitPrice: monthlyTarget,
+          discount: 0
+        };
+      }
+      return {
+        id: Date.now() + 10,
+        itemRole: 'monthly',
+        description: `Abono Mensual: ${service.name} (Hosting Cloud, Certificado SSL y Mantenimiento)`,
+        observations: service.hostingText || 'Incluye hosting cloud, certificado SSL oficial y soporte técnico.',
+        quantity: 1,
+        unitPrice: monthlyTarget,
+        discount: 0
+      };
+    };
+
     if (service.id === 'hosting-ssl') {
       quoteState.items = [
         {
           id: Date.now(),
+          itemRole: 'monthly',
           description: 'Hosting Cloud Administrado de Alta Velocidad + Certificado SSL Oficial (HTTPS)',
           observations: 'Alojamiento cloud de alta disponibilidad, candado HTTPS y monitoreo continuo.',
           quantity: 1,
@@ -952,35 +1045,28 @@ function setupEventListeners() {
         : [
             {
               id: Date.now(),
-              description: `Subida de Proyecto: ${service.name} (Diseño, configuración y carga inicial)`,
-              observations: service.shortDesc || '',
+              itemRole: 'setup',
+              description: isTiendaNube
+                ? 'Configuración y puesta en marcha: Ecommerce Tienda Nube'
+                : `Subida de Proyecto: ${service.name} (Diseño, configuración y carga inicial)`,
+              observations: isTiendaNube
+                ? 'Diseño con identidad de marca, medios de pago (Mercado Pago / transferencia), logística/envíos, carga inicial de catálogo y dominio propio.'
+                : (service.shortDesc || ''),
               quantity: 1,
               unitPrice: setupTarget,
               discount: 0
             }
           ];
-      setupItems.push({
-        id: Date.now() + 10,
-        description: `Abono Mensual: ${service.name} (Hosting Cloud, Certificado SSL y Mantenimiento)`,
-        observations: service.hostingText || 'Incluye hosting cloud, certificado SSL oficial y soporte técnico.',
-        quantity: 1,
-        unitPrice: monthlyTarget,
-        discount: 0
-      });
+      setupItems.push(buildMonthlyItem(monthlyTarget));
       quoteState.items = setupItems;
-      quoteState.notes = service.notesQuote || `Modalidad: Subida de proyecto (pago inicial) + Abono mensual recurrente. Incluye link de prueba previo al lanzamiento, hosting cloud, certificado SSL (20 USD) y soporte continuo. Plazo estimado: ${service.deliveryDays}.`;
+      quoteState.notes = isTiendaNube
+        ? `Configuración inicial de Tienda Nube llave en mano + Mantención mensual (soporte, banners y actualizaciones). El plan mensual de la plataforma Tienda Nube corre por cuenta del cliente. Plazo estimado: ${service.deliveryDays}.`
+        : (service.notesQuote || `Modalidad: Subida de proyecto (pago inicial) + Abono mensual recurrente. Incluye link de prueba previo al lanzamiento, hosting cloud, certificado SSL (20 USD) y soporte continuo. Plazo estimado: ${service.deliveryDays}.`);
     } else if (mode === 'monthly-only') {
-      quoteState.items = [
-        {
-          id: Date.now(),
-          description: `Abono Mensual: ${service.name} (Hosting Cloud, Certificado SSL y Mantenimiento)`,
-          observations: service.hostingText || '',
-          quantity: 1,
-          unitPrice: isUsd ? service.monthlyPriceUsd : service.monthlyPrice,
-          discount: 0
-        }
-      ];
-      quoteState.notes = `Abono mensual de servicio web. Cobro del 1 al 10 de cada mes por transferencia bancaria. Incluye hosting y soporte continuo.`;
+      quoteState.items = [buildMonthlyItem(isUsd ? service.monthlyPriceUsd : service.monthlyPrice)];
+      quoteState.notes = isTiendaNube
+        ? 'Mantención mensual de Tienda Nube (soporte, actualización de banners, promos y ajustes). Cobro del 1 al 10 de cada mes. Plan de plataforma Tienda Nube aparte.'
+        : 'Abono mensual de servicio web. Cobro del 1 al 10 de cada mes por transferencia bancaria. Incluye hosting y soporte continuo.';
     } else if (mode === 'setup-only') {
       const setupTarget = isUsd ? service.setupPriceUsd : service.setupPrice;
       quoteState.items = useTechBreakdown
@@ -988,14 +1074,21 @@ function setupEventListeners() {
         : [
             {
               id: Date.now(),
-              description: `Subida de Proyecto: ${service.name} (Diseño, configuración y puesta en marcha)`,
-              observations: service.shortDesc || '',
+              itemRole: 'setup',
+              description: isTiendaNube
+                ? 'Configuración y puesta en marcha: Ecommerce Tienda Nube'
+                : `Subida de Proyecto: ${service.name} (Diseño, configuración y puesta en marcha)`,
+              observations: isTiendaNube
+                ? 'Diseño con identidad de marca, medios de pago, envíos, carga inicial y vinculación de dominio.'
+                : (service.shortDesc || ''),
               quantity: 1,
               unitPrice: setupTarget,
               discount: 0
             }
           ];
-      quoteState.notes = `Subida y puesta en marcha de proyecto con link de prueba previo a publicación. Plazo de entrega estimado: ${service.deliveryDays}. 50% anticipo al iniciar y 50% contra entrega.`;
+      quoteState.notes = isTiendaNube
+        ? `Configuración inicial de Tienda Nube lista para vender. Plazo de entrega estimado: ${service.deliveryDays}. 50% anticipo al iniciar y 50% contra entrega.`
+        : `Subida y puesta en marcha de proyecto con link de prueba previo a publicación. Plazo de entrega estimado: ${service.deliveryDays}. 50% anticipo al iniciar y 50% contra entrega.`;
     } else if (mode === 'full') {
       const fullTarget = isUsd ? service.fullPriceUsd : service.fullPrice;
       quoteState.items = useTechBreakdown
@@ -1003,22 +1096,29 @@ function setupEventListeners() {
         : [
             {
               id: Date.now(),
-              description: `Desarrollo Integral Llave en Mano: ${service.name}`,
+              itemRole: 'setup',
+              description: isTiendaNube
+                ? 'Configuración Integral Llave en Mano: Ecommerce Tienda Nube'
+                : `Desarrollo Integral Llave en Mano: ${service.name}`,
               observations: service.shortDesc || '',
               quantity: 1,
               unitPrice: fullTarget,
               discount: 0
             }
           ];
-      quoteState.notes = `Desarrollo completo llave en mano (incluye arquitectura inicial, link de prueba online y deploy final). Plazo de entrega estimado: ${service.deliveryDays}. 50% de anticipo para inicio y 50% contra entrega final.`;
+      quoteState.notes = isTiendaNube
+        ? `Configuración integral llave en mano de Tienda Nube. Plazo estimado: ${service.deliveryDays}. 50% anticipo al iniciar y 50% contra entrega.`
+        : `Desarrollo completo llave en mano (incluye arquitectura inicial, link de prueba online y deploy final). Plazo de entrega estimado: ${service.deliveryDays}. 50% de anticipo para inicio y 50% contra entrega final.`;
     }
 
     const notesEl = document.getElementById('input-quote-notes');
     if (notesEl) notesEl.value = quoteState.notes;
+    renderExpressServiceChips();
+    renderBaseItemsChips();
     renderItemsTable();
     renderTotals();
     autoSaveDraft();
-    showToast(`Plantilla "${service.name}" aplicada con desglose base`, 'info');
+    showToast(`Cargado: ${service.name}`, 'info');
   };
 
   // Base Development Items (append 1-click chips + quick price editor modal)
@@ -1027,6 +1127,31 @@ function setupEventListeners() {
   // Dynamic Item List Delegation
   const editorContainer = document.getElementById('items-editor-container');
   if (editorContainer) {
+    // Auto-select numeric/price fields on focus so user can type immediately without deleting
+    editorContainer.addEventListener('focusin', (e) => {
+      if (e.target.classList.contains('item-price-input') || e.target.classList.contains('item-qty-input') || e.target.classList.contains('item-disc-input')) {
+        e.target.select();
+      }
+    });
+
+    const resolveItemPriceInput = (inputEl, idx) => {
+      const parsed = window.ServiciosData?.parseQuickPrice
+        ? window.ServiciosData.parseQuickPrice(inputEl.value)
+        : (Number(inputEl.value) || 0);
+      quoteState.items[idx].unitPrice = parsed;
+      inputEl.value = String(parsed);
+      const subtotalEl = editorContainer.querySelector(`.item-subtotal[data-index="${idx}"]`);
+      if (subtotalEl) {
+        const item = quoteState.items[idx];
+        const subtotal = item.quantity * item.unitPrice * (1 - item.discount / 100);
+        subtotalEl.textContent = formatCurrency(subtotal, quoteState.currency);
+      }
+      renderPrintedItemsTable();
+      renderTotals();
+      syncExpressPriceControls();
+      autoSaveDraft();
+    };
+
     editorContainer.addEventListener('input', (e) => {
       const idx = Number(e.target.dataset.index);
       if (isNaN(idx) || !quoteState.items[idx]) return;
@@ -1038,7 +1163,15 @@ function setupEventListeners() {
       } else if (e.target.classList.contains('item-qty-input')) {
         quoteState.items[idx].quantity = Number(e.target.value) || 0;
       } else if (e.target.classList.contains('item-price-input')) {
-        quoteState.items[idx].unitPrice = Number(e.target.value) || 0;
+        const raw = e.target.value.trim();
+        const parsed = window.ServiciosData?.parseQuickPrice
+          ? window.ServiciosData.parseQuickPrice(raw)
+          : (Number(raw) || 0);
+        quoteState.items[idx].unitPrice = parsed;
+        // Convert shorthand like "40k" immediately when "k" is typed
+        if (/^\d+([.,]\d+)?k$/i.test(raw)) {
+          e.target.value = String(parsed);
+        }
       } else if (e.target.classList.contains('item-disc-input')) {
         quoteState.items[idx].discount = Number(e.target.value) || 0;
       }
@@ -1051,10 +1184,69 @@ function setupEventListeners() {
       }
       renderPrintedItemsTable();
       renderTotals();
+      syncExpressPriceControls();
       autoSaveDraft();
     });
 
+    editorContainer.addEventListener('focusout', (e) => {
+      if (!e.target.classList.contains('item-price-input')) return;
+      const idx = Number(e.target.dataset.index);
+      if (!isNaN(idx) && quoteState.items[idx]) {
+        resolveItemPriceInput(e.target, idx);
+      }
+    });
+
+    editorContainer.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && e.target.classList.contains('item-price-input')) {
+        e.preventDefault();
+        const idx = Number(e.target.dataset.index);
+        if (!isNaN(idx) && quoteState.items[idx]) {
+          resolveItemPriceInput(e.target, idx);
+          e.target.blur();
+        }
+      }
+    });
+
     editorContainer.addEventListener('click', (e) => {
+      const stepBtn = e.target.closest('.btn-item-price-step');
+      if (stepBtn) {
+        const idx = Number(stepBtn.dataset.index);
+        const delta = Number(stepBtn.dataset.delta) || 0;
+        if (!isNaN(idx) && quoteState.items[idx]) {
+          quoteState.items[idx].unitPrice = Math.max(0, (Number(quoteState.items[idx].unitPrice) || 0) + delta);
+          renderItemsTable();
+          renderTotals();
+          autoSaveDraft();
+        }
+        return;
+      }
+
+      const toggleObsBtn = e.target.closest('.btn-toggle-item-obs');
+      if (toggleObsBtn) {
+        const idx = Number(toggleObsBtn.dataset.index);
+        const wrap = editorContainer.querySelector(`.item-obs-wrap[data-index="${idx}"]`);
+        if (wrap) {
+          const isHidden = wrap.classList.toggle('hidden');
+          toggleObsBtn.textContent = isHidden ? '+ Nota' : 'Ocultar nota';
+          if (!isHidden) wrap.querySelector('textarea')?.focus();
+        }
+        return;
+      }
+
+      const dupBtn = e.target.closest('.btn-duplicate-item');
+      if (dupBtn) {
+        const idx = Number(dupBtn.dataset.index);
+        if (!isNaN(idx) && quoteState.items[idx]) {
+          const copy = { ...quoteState.items[idx], id: Date.now() };
+          quoteState.items.splice(idx + 1, 0, copy);
+          renderItemsTable();
+          renderTotals();
+          autoSaveDraft();
+          showToast('Ítem duplicado', 'info');
+        }
+        return;
+      }
+
       const deleteBtn = e.target.closest('.btn-delete-item');
       if (!deleteBtn) return;
       const idx = Number(deleteBtn.dataset.index);
@@ -1482,13 +1674,363 @@ function formatShortChipPrice(val, isUsd) {
   return `$${new Intl.NumberFormat('es-AR').format(n)}`;
 }
 
+function updateQuoteModeButtons() {
+  document.querySelectorAll('.btn-quote-mode').forEach(b => {
+    const isActive = (b.dataset.mode || 'monthly') === currentQuoteMode;
+    b.className = isActive
+      ? 'btn-quote-mode quick-chip-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-600 text-white'
+      : 'btn-quote-mode quick-chip-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 text-slate-700 hover:bg-slate-200';
+  });
+}
+
+function updateBlocksTabButtons() {
+  const tnBtn = document.getElementById('btn-tab-blocks-tn');
+  const webBtn = document.getElementById('btn-tab-blocks-web');
+  if (tnBtn) {
+    tnBtn.className = activeBlocksTab === 'tiendanube'
+      ? 'quick-chip-btn px-2.5 py-1 rounded-md font-bold bg-white text-sky-700 shadow-xs'
+      : 'quick-chip-btn px-2.5 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900';
+  }
+  if (webBtn) {
+    webBtn.className = activeBlocksTab === 'web'
+      ? 'quick-chip-btn px-2.5 py-1 rounded-md font-bold bg-white text-amber-800 shadow-xs'
+      : 'quick-chip-btn px-2.5 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900';
+  }
+}
+
+function renderExpressServiceChips() {
+  const container = document.getElementById('express-service-chips');
+  if (!container || !window.ServiciosData?.getAll) return;
+
+  const isUsd = (quoteState.currency === 'USD $');
+  const all = window.ServiciosData.getAll();
+  // Put Tienda Nube first for immediate access, keep the rest in catalog order
+  const ordered = [
+    ...all.filter(s => s.id === 'ecommerce-tiendanube'),
+    ...all.filter(s => s.id !== 'ecommerce-tiendanube')
+  ];
+
+  const shortNames = {
+    'ecommerce-tiendanube': 'Tienda Nube',
+    'landing-page': 'Landing Page',
+    'catalogo-digital': 'Catálogo Digital',
+    'ecommerce-whatsapp': 'Ecom WhatsApp',
+    'software-personalizado': 'Software',
+    'excel-formulas': 'Excel Fórmulas',
+    'hosting-ssl': 'Hosting + SSL'
+  };
+
+  container.innerHTML = ordered.map(s => {
+    const active = quoteState.activeServiceId === s.id;
+    const setupVal = isUsd ? s.setupPriceUsd : s.setupPrice;
+    const monthlyVal = isUsd ? s.monthlyPriceUsd : s.monthlyPrice;
+    const priceTag = s.id === 'hosting-ssl'
+      ? `${formatShortChipPrice(monthlyVal, isUsd)}/m`
+      : (setupVal > 0 && monthlyVal > 0 && s.id !== 'excel-formulas')
+        ? `${formatShortChipPrice(setupVal, isUsd)} + ${formatShortChipPrice(monthlyVal, isUsd)}/m`
+        : formatShortChipPrice(setupVal || monthlyVal, isUsd);
+
+    const btnClass = active
+      ? 'btn-load-service-pack quick-chip-btn px-2.5 py-1.5 bg-sky-600 text-white rounded-lg border border-sky-700 font-bold flex items-center gap-1.5 shadow-xs'
+      : 'btn-load-service-pack quick-chip-btn px-2.5 py-1.5 bg-white hover:bg-sky-50 text-slate-800 hover:text-sky-800 rounded-lg border border-slate-200 hover:border-sky-300 font-medium flex items-center gap-1.5';
+
+    const badgeClass = active
+      ? 'font-mono text-[10px] font-bold bg-sky-700/80 text-sky-50 px-1.5 py-0.5 rounded'
+      : 'font-mono text-[10px] font-semibold bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded';
+
+    return `
+      <button type="button" class="${btnClass}" data-service="${escapeHtml(s.id)}">
+        <span>${escapeHtml(shortNames[s.id] || s.name)}</span>
+        <span class="${badgeClass}">${priceTag}</span>
+      </button>
+    `;
+  }).join('');
+
+  container.querySelectorAll('.btn-load-service-pack').forEach(btn => {
+    btn.addEventListener('click', () => {
+      applyServiceToQuote(btn.dataset.service, currentQuoteMode);
+    });
+  });
+}
+
+function findMonthlyItemIndex() {
+  const byRole = quoteState.items.findIndex(it => it.itemRole === 'monthly');
+  if (byRole >= 0) return byRole;
+  return quoteState.items.findIndex(it => /abono|mensual|mantenci[oó]n|mantenimiento|hosting/i.test(it.description || ''));
+}
+
+function findSetupItemIndices() {
+  const monthlyIdx = findMonthlyItemIndex();
+  const byRole = quoteState.items
+    .map((it, i) => ({ it, i }))
+    .filter(({ it, i }) => i !== monthlyIdx && (it.itemRole === 'setup' || it.itemRole === 'setup-part'));
+  if (byRole.length > 0) return byRole.map(x => x.i);
+
+  const nonMonthly = quoteState.items
+    .map((_, i) => i)
+    .filter(i => i !== monthlyIdx);
+  return nonMonthly;
+}
+
+function getCurrentOfferNumbers() {
+  const monthlyIdx = findMonthlyItemIndex();
+  const setupIndices = findSetupItemIndices();
+  const setupTotal = setupIndices.reduce((sum, i) => sum + ((Number(quoteState.items[i]?.unitPrice) || 0) * (Number(quoteState.items[i]?.quantity) || 1)), 0);
+  const monthlyTotal = monthlyIdx >= 0 ? (Number(quoteState.items[monthlyIdx]?.unitPrice) || 0) : 0;
+  return { setupTotal, monthlyTotal, monthlyIdx, setupIndices };
+}
+
+function setExpressSetupPrice(newPrice) {
+  const val = Math.max(0, Number(newPrice) || 0);
+  const { setupIndices } = getCurrentOfferNumbers();
+
+  if (setupIndices.length === 0) {
+    const srv = quoteState.activeServiceId ? window.ServiciosData?.getById(quoteState.activeServiceId) : null;
+    const isTN = quoteState.activeServiceId === 'ecommerce-tiendanube';
+    quoteState.items.unshift({
+      id: Date.now(),
+      itemRole: 'setup',
+      description: isTN
+        ? 'Configuración y puesta en marcha: Ecommerce Tienda Nube'
+        : `Configuración / Subida de Proyecto${srv ? ': ' + srv.name : ''}`,
+      observations: isTN ? 'Diseño, medios de pago, envíos, carga inicial y dominio.' : '',
+      quantity: 1,
+      unitPrice: val,
+      discount: 0
+    });
+  } else if (setupIndices.length === 1) {
+    quoteState.items[setupIndices[0]].unitPrice = val;
+  } else {
+    // Adjust main setup item (or last non-monthly) so total setup matches requested value
+    const mainIdx = setupIndices.find(i => quoteState.items[i]?.itemRole === 'setup') ?? setupIndices[setupIndices.length - 1];
+    const othersSum = setupIndices.reduce((s, i) => i === mainIdx ? s : s + (Number(quoteState.items[i]?.unitPrice) || 0), 0);
+    if (val >= othersSum) {
+      quoteState.items[mainIdx].unitPrice = val - othersSum;
+    } else {
+      // Collapse multi-part setup cleanly into single setup line with exact requested amount
+      const firstIdx = setupIndices[0];
+      const keepMonthly = quoteState.items.filter((_, i) => !setupIndices.includes(i));
+      const srv = quoteState.activeServiceId ? window.ServiciosData?.getById(quoteState.activeServiceId) : null;
+      const collapsed = {
+        id: Date.now(),
+        itemRole: 'setup',
+        description: srv ? `Subida y configuración: ${srv.name}` : (quoteState.items[firstIdx]?.description || 'Configuración inicial'),
+        observations: srv?.shortDesc || '',
+        quantity: 1,
+        unitPrice: val,
+        discount: 0
+      };
+      quoteState.items = [collapsed, ...keepMonthly];
+    }
+  }
+
+  renderItemsTable();
+  renderTotals();
+  autoSaveDraft();
+}
+
+function setExpressMonthlyPrice(newPrice) {
+  const val = Math.max(0, Number(newPrice) || 0);
+  const { monthlyIdx } = getCurrentOfferNumbers();
+
+  if (monthlyIdx >= 0) {
+    if (val === 0) {
+      quoteState.items[monthlyIdx].unitPrice = 0;
+    } else {
+      quoteState.items[monthlyIdx].unitPrice = val;
+    }
+  } else if (val > 0) {
+    const isTN = quoteState.activeServiceId === 'ecommerce-tiendanube' || activeBlocksTab === 'tiendanube';
+    quoteState.items.push({
+      id: Date.now() + 5,
+      itemRole: 'monthly',
+      description: isTN
+        ? 'Mantención Mensual: Ecommerce Tienda Nube (Soporte, banners y actualizaciones)'
+        : 'Abono Mensual: Hosting Cloud, Certificado SSL y Mantenimiento',
+      observations: isTN
+        ? 'Soporte técnico, actualización de banners, promos y ajustes. Plan Tienda Nube aparte.'
+        : 'Infraestructura cloud 24/7, certificado HTTPS y soporte técnico continuo.',
+      quantity: 1,
+      unitPrice: val,
+      discount: 0
+    });
+  }
+
+  renderItemsTable();
+  renderTotals();
+  autoSaveDraft();
+}
+
+function syncExpressPriceControls() {
+  const setupInput = document.getElementById('express-setup-price');
+  const monthlyInput = document.getElementById('express-monthly-price');
+  const setupCurr = document.getElementById('express-setup-curr');
+  const monthlyCurr = document.getElementById('express-monthly-curr');
+  const setupPresetsEl = document.getElementById('express-setup-presets');
+  const monthlyPresetsEl = document.getElementById('express-monthly-presets');
+
+  const isUsd = (quoteState.currency === 'USD $');
+  const currSymbol = quoteState.currency || '$';
+  const { setupTotal, monthlyTotal } = getCurrentOfferNumbers();
+
+  if (setupCurr) setupCurr.textContent = currSymbol;
+  if (monthlyCurr) monthlyCurr.textContent = `${currSymbol}/mes`;
+
+  if (setupInput && document.activeElement !== setupInput) {
+    setupInput.value = String(setupTotal);
+  }
+  if (monthlyInput && document.activeElement !== monthlyInput) {
+    monthlyInput.value = String(monthlyTotal);
+  }
+
+  const setupPresets = isUsd ? [60, 80, 100, 120, 150] : [80000, 100000, 130000, 150000, 200000];
+  const monthlyPresets = isUsd ? [20, 25, 30, 40, 50] : [25000, 35000, 40000, 50000, 60000];
+
+  if (setupPresetsEl) {
+    setupPresetsEl.innerHTML = setupPresets.map(v => {
+      const active = setupTotal === v;
+      return `<button type="button" data-express-preset="setup" data-val="${v}" class="quick-chip-btn px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded border ${active ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-600 border-slate-200 hover:border-sky-300 hover:text-sky-700'}">${formatShortChipPrice(v, isUsd)}</button>`;
+    }).join('');
+  }
+
+  if (monthlyPresetsEl) {
+    monthlyPresetsEl.innerHTML = monthlyPresets.map(v => {
+      const active = monthlyTotal === v;
+      return `<button type="button" data-express-preset="monthly" data-val="${v}" class="quick-chip-btn px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded border ${active ? 'bg-sky-600 text-white border-sky-600' : 'bg-white text-slate-600 border-slate-200 hover:border-sky-300 hover:text-sky-700'}">${formatShortChipPrice(v, isUsd)}</button>`;
+    }).join('');
+  }
+}
+
+function setupExpressPriceControls() {
+  const setupInput = document.getElementById('express-setup-price');
+  const monthlyInput = document.getElementById('express-monthly-price');
+
+  const bindField = (inputEl, setter) => {
+    if (!inputEl) return;
+    inputEl.addEventListener('focus', () => inputEl.select());
+    inputEl.addEventListener('input', () => {
+      const raw = inputEl.value.trim();
+      const parsed = window.ServiciosData?.parseQuickPrice
+        ? window.ServiciosData.parseQuickPrice(raw)
+        : (Number(raw) || 0);
+      if (/^\d+([.,]\d+)?k$/i.test(raw)) {
+        inputEl.value = String(parsed);
+      }
+      setter(parsed);
+    });
+    inputEl.addEventListener('blur', () => {
+      const parsed = window.ServiciosData?.parseQuickPrice
+        ? window.ServiciosData.parseQuickPrice(inputEl.value)
+        : (Number(inputEl.value) || 0);
+      inputEl.value = String(parsed);
+      setter(parsed);
+    });
+    inputEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        inputEl.blur();
+      }
+    });
+  };
+
+  bindField(setupInput, setExpressSetupPrice);
+  bindField(monthlyInput, setExpressMonthlyPrice);
+
+  document.querySelectorAll('[data-express-step]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.expressStep;
+      const isUsd = (quoteState.currency === 'USD $');
+      const delta = isUsd ? (Number(btn.dataset.deltaUsd) || 0) : (Number(btn.dataset.delta) || 0);
+      const { setupTotal, monthlyTotal } = getCurrentOfferNumbers();
+      if (target === 'setup') {
+        setExpressSetupPrice(Math.max(0, setupTotal + delta));
+      } else {
+        setExpressMonthlyPrice(Math.max(0, monthlyTotal + delta));
+      }
+    });
+  });
+
+  ['express-setup-presets', 'express-monthly-presets'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-express-preset]');
+      if (!btn) return;
+      const val = Number(btn.dataset.val) || 0;
+      if (btn.dataset.expressPreset === 'setup') {
+        setExpressSetupPrice(val);
+      } else {
+        setExpressMonthlyPrice(val);
+      }
+    });
+  });
+}
+
+function navigateWithCurrentOffer(targetPage) {
+  // Ensure latest client info is stored for cross-page sync
+  localStorage.setItem(STORAGE_KEYS.LAST_CLIENT, JSON.stringify(quoteState.client || {}));
+  const { setupTotal, monthlyTotal } = getCurrentOfferNumbers();
+  const payload = {
+    service: quoteState.activeServiceId || '',
+    setup: setupTotal > 0 ? setupTotal : '',
+    monthly: monthlyTotal > 0 ? monthlyTotal : '',
+    currency: quoteState.currency || '$',
+    client: quoteState.client?.name?.trim() || '',
+    target: targetPage,
+    ts: Date.now()
+  };
+  try {
+    sessionStorage.setItem('david_express_handoff_v1', JSON.stringify(payload));
+  } catch (e) {}
+
+  const params = new URLSearchParams();
+  if (payload.service) params.set('service', payload.service);
+  if (payload.setup !== '') params.set('setup', String(payload.setup));
+  if (payload.monthly !== '') params.set('monthly', String(payload.monthly));
+  if (payload.currency) params.set('currency', payload.currency);
+  if (payload.client) params.set('client', payload.client);
+  window.location.href = `${targetPage}?${params.toString()}`;
+}
+
 function renderBaseItemsChips() {
   const container = document.getElementById('base-items-chips');
   if (!container || !window.ServiciosData?.getBaseItems) return;
 
   const isUsd = (quoteState.currency === 'USD $');
-  const items = window.ServiciosData.getBaseItems();
+  updateBlocksTabButtons();
 
+  if (activeBlocksTab === 'tiendanube' && window.ServiciosData.getTiendaNubeItems) {
+    const tnItems = window.ServiciosData.getTiendaNubeItems();
+    container.innerHTML = tnItems.map(item => {
+      const p = isUsd ? item.priceUsd : item.price;
+      const accent = item.isMonthly
+        ? 'bg-sky-50 hover:bg-sky-100 text-sky-900 border-sky-200 hover:border-sky-400'
+        : 'bg-white hover:bg-sky-50 text-slate-700 hover:text-sky-900 border-slate-200 hover:border-sky-300';
+      return `
+        <button type="button" data-tn-id="${escapeHtml(item.id)}"
+          class="quick-chip-btn px-2 py-1 ${accent} rounded-lg border font-medium whitespace-nowrap flex items-center gap-1"
+          title="${escapeHtml(item.name)} — ${escapeHtml(item.observations || '')}">
+          <span>+ ${escapeHtml(item.shortLabel || item.name)}</span>
+          <span class="font-mono text-[10px] font-bold text-sky-800 bg-sky-100/80 px-1 rounded">${formatShortChipPrice(p, isUsd)}</span>
+        </button>
+      `;
+    }).join('');
+
+    container.querySelectorAll('button[data-tn-id]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = window.ServiciosData.getTiendaNubeItems().find(x => x.id === btn.dataset.tnId);
+        if (item) {
+          appendBaseItemsToQuote([{
+            ...item,
+            itemRole: item.isMonthly ? 'monthly' : (item.isSetup ? 'setup' : undefined)
+          }]);
+        }
+      });
+    });
+    return;
+  }
+
+  const items = window.ServiciosData.getBaseItems();
   const packIds = ['config-carpetas', 'deploy-prueba', 'deploy-produccion-ssl'];
   const packSum = packIds.reduce((sum, id) => {
     const it = items.find(x => x.id === id);
@@ -1497,9 +2039,8 @@ function renderBaseItemsChips() {
 
   const packBtnHtml = `
     <button type="button" data-base-pack="arranque"
-      class="px-2.5 py-1 bg-amber-600 hover:bg-amber-500 text-white rounded-lg font-bold whitespace-nowrap transition flex items-center gap-1 shadow-xs"
+      class="quick-chip-btn px-2.5 py-1 bg-amber-600 hover:bg-amber-500 text-white rounded-lg font-bold whitespace-nowrap flex items-center gap-1 shadow-xs"
       title="Suma: Configuración de carpetas + Deploy/Link de prueba + Deploy Producción y SSL">
-      <span>🧱</span>
       <span>+ Pack Base (${formatShortChipPrice(packSum, isUsd)})</span>
     </button>
   `;
@@ -1508,9 +2049,8 @@ function renderBaseItemsChips() {
     const p = isUsd ? item.priceUsd : item.price;
     return `
       <button type="button" data-base-id="${escapeHtml(item.id)}"
-        class="px-2 py-1 bg-white hover:bg-amber-100/70 text-slate-700 hover:text-amber-950 rounded-lg border border-amber-200/90 hover:border-amber-400 font-medium whitespace-nowrap transition flex items-center gap-1"
+        class="quick-chip-btn px-2 py-1 bg-white hover:bg-amber-100/70 text-slate-700 hover:text-amber-950 rounded-lg border border-amber-200/90 hover:border-amber-400 font-medium whitespace-nowrap flex items-center gap-1"
         title="${escapeHtml(item.name)} — ${escapeHtml(item.observations || '')}">
-        <span>${item.icon || '🧱'}</span>
         <span>+ ${escapeHtml(item.shortLabel || item.name)}</span>
         <span class="font-mono text-[10px] font-bold text-amber-800 bg-amber-100/80 px-1 rounded">${formatShortChipPrice(p, isUsd)}</span>
       </button>
@@ -1554,6 +2094,7 @@ function appendBaseItemsToQuote(baseItems, customToast) {
   baseItems.forEach((b, idx) => {
     quoteState.items.push({
       id: baseTs + idx,
+      itemRole: b.itemRole,
       description: b.name,
       observations: b.observations || '',
       quantity: 1,

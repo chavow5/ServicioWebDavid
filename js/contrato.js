@@ -52,6 +52,8 @@ const DEFAULT_CONTRACT = {
   city: 'La Rioja',
   currency: '$',
   projectUrl: 'Sitio Web Comercial',
+  serviceKind: 'web', // 'web' | 'tiendanube'
+  setupFee: 0,
   monthlyFee: 45000,
   priceDetail: '',
   payDay: 10,
@@ -108,14 +110,16 @@ const CONTRACT_PRESETS = {
     buyoutMonths: 3
   },
   'ecommerce-tiendanube': {
-    projectUrl: 'Tienda Nube Administrada • Mantenimiento y Soporte',
+    projectUrl: 'Tienda Nube Administrada • Configuración y Mantención Mensual',
+    serviceKind: 'tiendanube',
+    setupFee: 130000,
     monthlyFee: 40000,
     currency: '$',
     payDay: 10,
     priceNoticeDays: 15,
     gracePeriod: '1 mes',
     cancelDays: 30,
-    buyoutMonths: 3
+    buyoutMonths: 1
   },
   'software-personalizado': {
     projectUrl: 'Software Personalizado / Aplicación Web',
@@ -203,13 +207,54 @@ document.addEventListener('DOMContentLoaded', () => {
   loadSavedContract();
   setupEventListeners();
 
-  // URL param preloading from servicios.html
+  // URL param preloading from servicios.html or Presupuestos Express handoff (con respaldo sessionStorage)
   const urlParams = new URLSearchParams(window.location.search);
-  const sParam = urlParams.get('service');
+  let handoff = null;
+  try {
+    const rawHandoff = sessionStorage.getItem('david_express_handoff_v1');
+    if (rawHandoff) {
+      const parsed = JSON.parse(rawHandoff);
+      if (parsed && parsed.target === 'contrato.html' && (Date.now() - (parsed.ts || 0)) < 30000) {
+        handoff = parsed;
+      }
+      sessionStorage.removeItem('david_express_handoff_v1');
+    }
+  } catch (e) {}
+
+  const sParam = urlParams.get('service') || handoff?.service || '';
   if (sParam && CONTRACT_PRESETS[sParam]) {
     applyContractPreset(sParam);
   }
 
+  const currParam = urlParams.get('currency') || handoff?.currency || '';
+  if (currParam && ['$', 'USD $', '€'].includes(currParam)) {
+    contractState.currency = currParam;
+    const selCurr = document.getElementById('select-contract-currency');
+    if (selCurr) selCurr.value = currParam;
+  }
+
+  const setupParam = urlParams.get('setup') ?? (handoff?.setup !== undefined && handoff?.setup !== '' ? String(handoff.setup) : null);
+  if (setupParam !== null && setupParam !== '') {
+    contractState.setupFee = Math.max(0, Number(setupParam) || 0);
+    const elSetup = document.getElementById('input-setup-fee');
+    if (elSetup) elSetup.value = String(contractState.setupFee);
+  }
+
+  const monthlyParam = urlParams.get('monthly') ?? (handoff?.monthly !== undefined && handoff?.monthly !== '' ? String(handoff.monthly) : null);
+  if (monthlyParam !== null && monthlyParam !== '') {
+    contractState.monthlyFee = Math.max(0, Number(monthlyParam) || 0);
+    const elMon = document.getElementById('input-monthly-fee');
+    if (elMon) elMon.value = String(contractState.monthlyFee);
+  }
+
+  const clientParam = urlParams.get('client') || handoff?.client || '';
+  if (clientParam && clientParam.trim()) {
+    contractState.client = { ...(contractState.client || {}), name: clientParam.trim() };
+    const elClient = document.getElementById('input-client-name');
+    if (elClient) elClient.value = clientParam.trim();
+  }
+
+  renderContractQuickPricePresets();
   renderContract();
   updateHistoryBadge();
   switchMobileTab('editor');
@@ -327,6 +372,7 @@ function loadSavedContract() {
   setVal('input-contract-date', contractState.date || todayLocal);
   setVal('input-project-url', contractState.projectUrl || '');
   setVal('select-contract-currency', contractState.currency || '$');
+  setVal('input-setup-fee', contractState.setupFee || 0);
   setVal('input-monthly-fee', contractState.monthlyFee || 0);
   setVal('input-price-detail', contractState.priceDetail || '');
   setVal('input-pay-day', contractState.payDay || 10);
@@ -440,16 +486,48 @@ function renderContract() {
   setElText('contract-view-client-dni', clientDni);
   setElText('contract-view-client-phone', clientPhone);
 
-  // Clause 1: Servicio
-  setElText('contract-view-project', contractState.projectUrl || 'Sitio Web Comercial');
+  // Clause 1: Servicio (adapta redacción si es Tienda Nube vs Sitio Web Propio)
+  const isTiendaNube = contractState.serviceKind === 'tiendanube' || /tienda\s*nube/i.test(contractState.projectUrl || '');
+  const projectLabel = contractState.projectUrl || (isTiendaNube ? 'Tienda Nube Administrada' : 'Sitio Web Comercial');
+  const clause1Body = document.getElementById('contract-view-clause-1-body');
+  if (clause1Body) {
+    if (isTiendaNube) {
+      clause1Body.innerHTML = `EL DESARROLLADOR configura, administra y mantiene <strong id="contract-view-project" class="text-black">${escapeHtml(projectLabel)}</strong> sobre la plataforma Tienda Nube (adaptado a celular y PC), incluyendo soporte técnico y actualizaciones acordadas. La suscripción del plan de Tienda Nube corre por cuenta de EL CLIENTE. Cambios o funciones nuevas fuera de lo pactado se cotizan aparte.`;
+    } else {
+      clause1Body.innerHTML = `EL DESARROLLADOR diseña, publica y mantiene <strong id="contract-view-project" class="text-black">${escapeHtml(projectLabel)}</strong> (adaptado a celular y PC), con hosting y certificados incluidos. Cambios o funciones nuevas fuera de lo pactado se cotizan aparte.`;
+    }
+  } else {
+    setElText('contract-view-project', projectLabel);
+  }
 
-  // Clause 2: Precio (permite monto mensual o texto libre acordado en presupuesto/mensaje)
+  // Update Web vs Tienda Nube toggle state in editor
+  const btnWeb = document.getElementById('btn-contract-mode-web');
+  const btnTn = document.getElementById('btn-contract-mode-tn');
+  if (btnWeb && btnTn) {
+    btnWeb.className = !isTiendaNube
+      ? 'quick-chip-btn px-2 py-0.5 rounded font-bold bg-white text-indigo-700 shadow-xs'
+      : 'quick-chip-btn px-2 py-0.5 rounded font-medium text-slate-600 hover:text-slate-900';
+    btnTn.className = isTiendaNube
+      ? 'quick-chip-btn px-2 py-0.5 rounded font-bold bg-white text-sky-700 shadow-xs'
+      : 'quick-chip-btn px-2 py-0.5 rounded font-medium text-slate-600 hover:text-slate-900';
+  }
+
+  // Clause 2: Precio (soporta configuración inicial + monto mensual o texto libre)
   const customPriceText = (contractState.priceDetail || '').trim();
-  const resolvedPriceText = customPriceText
-    ? customPriceText
-    : (Number(contractState.monthlyFee) > 0
-      ? `${formatCurrency(contractState.monthlyFee, currency)} por mes (acordado en presupuesto o mensaje)`
-      : 'lo acordado en presupuesto o por mensaje');
+  const setupFeeNum = Number(contractState.setupFee) || 0;
+  const monthlyFeeNum = Number(contractState.monthlyFee) || 0;
+  let resolvedPriceText = customPriceText;
+  if (!resolvedPriceText) {
+    if (setupFeeNum > 0 && monthlyFeeNum > 0) {
+      resolvedPriceText = `un pago único de configuración inicial de ${formatCurrency(setupFeeNum, currency)} y un abono mensual de ${formatCurrency(monthlyFeeNum, currency)} por mes`;
+    } else if (monthlyFeeNum > 0) {
+      resolvedPriceText = `${formatCurrency(monthlyFeeNum, currency)} por mes (acordado en presupuesto o mensaje)`;
+    } else if (setupFeeNum > 0) {
+      resolvedPriceText = `un pago único de configuración inicial de ${formatCurrency(setupFeeNum, currency)}`;
+    } else {
+      resolvedPriceText = 'lo acordado en presupuesto o por mensaje';
+    }
+  }
   setElText('contract-view-price-detail', resolvedPriceText);
   setElText('contract-view-pay-day', contractState.payDay || '10');
   const aliasVal = issuerState.alias || contractState.alias || 'chavow5.bna';
@@ -462,9 +540,23 @@ function renderContract() {
   // Clause 4: Baja
   setElText('contract-view-cancel-days', contractState.cancelDays || '30');
 
-  // Clause 5: Propiedad y Traspaso
+  // Clause 5: Propiedad y Traspaso (adapta redacción si es Tienda Nube)
   const months = contractState.buyoutMonths || 3;
-  setElText('contract-view-buyout', `${months} cuotas mensuales del servicio`);
+  const clause5Title = document.getElementById('contract-view-clause-5-title');
+  const clause5Body = document.getElementById('contract-view-clause-5-body');
+  if (clause5Title && clause5Body) {
+    if (isTiendaNube) {
+      clause5Title.textContent = '5. Propiedad y Accesos.';
+      clause5Body.innerHTML = 'La tienda, el catálogo y los accesos en Tienda Nube pertenecen a EL CLIENTE. Al finalizar el servicio y encontrándose al día con los pagos, EL DESARROLLADOR entrega las credenciales correspondientes y cesa su responsabilidad técnica y de mantenimiento.';
+    } else {
+      clause5Title.textContent = '5. Propiedad.';
+      clause5Body.innerHTML = `El código pertenece a EL DESARROLLADOR mientras dure el servicio. Para quedarse con el proyecto y traspasarlo a otro hosting, EL CLIENTE debe abonar <strong id="contract-view-buyout" class="text-black font-bold">${months} cuotas mensuales del servicio</strong>; luego se entrega y cesa la responsabilidad del desarrollador.`;
+    }
+  } else {
+    setElText('contract-view-buyout', `${months} cuotas mensuales del servicio`);
+  }
+
+  renderContractQuickPricePresets();
 
   // Signatures Box & Closing Text
   const sigBox = document.getElementById('contract-view-signatures-box');
@@ -776,6 +868,89 @@ function setupEventListeners() {
     });
   }
 
+  // Service Kind Toggle (Web Propia vs Tienda Nube)
+  document.querySelectorAll('[data-contract-kind]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      contractState.serviceKind = btn.dataset.contractKind || 'web';
+      renderContract();
+      autoSaveDraft();
+    });
+  });
+
+  // Quick Price Inputs (Setup + Monthly) with auto-select and "40k" shorthand
+  const bindContractPrice = (id, key) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('focus', () => el.select());
+    el.addEventListener('input', () => {
+      const raw = el.value.trim();
+      const parsed = window.ServiciosData?.parseQuickPrice
+        ? window.ServiciosData.parseQuickPrice(raw)
+        : (Number(raw) || 0);
+      if (/^\d+([.,]\d+)?k$/i.test(raw)) el.value = String(parsed);
+      contractState[key] = parsed;
+      renderContract();
+      autoSaveDraft();
+    });
+    el.addEventListener('blur', () => {
+      const parsed = window.ServiciosData?.parseQuickPrice
+        ? window.ServiciosData.parseQuickPrice(el.value)
+        : (Number(el.value) || 0);
+      el.value = String(parsed);
+      contractState[key] = parsed;
+      renderContract();
+      autoSaveDraft();
+    });
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        el.blur();
+      }
+    });
+  };
+  bindContractPrice('input-setup-fee', 'setupFee');
+  bindContractPrice('input-monthly-fee', 'monthlyFee');
+
+  document.querySelectorAll('[data-contract-step]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.contractStep;
+      const isUsd = (contractState.currency === 'USD $');
+      const delta = isUsd ? (Number(btn.dataset.deltaUsd) || 0) : (Number(btn.dataset.delta) || 0);
+      if (target === 'setup') {
+        contractState.setupFee = Math.max(0, (Number(contractState.setupFee) || 0) + delta);
+        const el = document.getElementById('input-setup-fee');
+        if (el) el.value = String(contractState.setupFee);
+      } else {
+        contractState.monthlyFee = Math.max(0, (Number(contractState.monthlyFee) || 0) + delta);
+        const el = document.getElementById('input-monthly-fee');
+        if (el) el.value = String(contractState.monthlyFee);
+      }
+      renderContract();
+      autoSaveDraft();
+    });
+  });
+
+  ['contract-setup-presets', 'contract-monthly-presets'].forEach(id => {
+    const container = document.getElementById(id);
+    if (!container) return;
+    container.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-contract-preset-val]');
+      if (!btn) return;
+      const val = Number(btn.dataset.contractPresetVal) || 0;
+      if (btn.dataset.contractPresetTarget === 'setup') {
+        contractState.setupFee = val;
+        const el = document.getElementById('input-setup-fee');
+        if (el) el.value = String(val);
+      } else {
+        contractState.monthlyFee = val;
+        const el = document.getElementById('input-monthly-fee');
+        if (el) el.value = String(val);
+      }
+      renderContract();
+      autoSaveDraft();
+    });
+  });
+
   // Client Inputs
   ['input-client-name', 'input-client-dni', 'input-client-phone', 'input-client-email', 'input-client-city'].forEach(id => {
     const el = document.getElementById(id);
@@ -793,7 +968,6 @@ function setupEventListeners() {
     { id: 'input-contract-number', key: 'number' },
     { id: 'input-contract-date', key: 'date' },
     { id: 'input-project-url', key: 'projectUrl' },
-    { id: 'input-monthly-fee', key: 'monthlyFee', isNum: true },
     { id: 'input-price-detail', key: 'priceDetail' },
     { id: 'input-pay-day', key: 'payDay', isNum: true },
     { id: 'input-price-notice-days', key: 'priceNoticeDays', isNum: true },
@@ -886,13 +1060,24 @@ function setupEventListeners() {
     });
   }
 
-  // Presets
+  // Presets (lee tarifas actualizadas desde ServiciosData cuando existen)
   window.applyContractPreset = function(presetKey) {
     const preset = CONTRACT_PRESETS[presetKey];
     if (!preset) return;
 
+    const liveService = window.ServiciosData?.getById ? window.ServiciosData.getById(presetKey) : null;
+    const isUsd = (preset.currency === 'USD $');
+    const resolvedMonthly = liveService
+      ? (isUsd ? (Number(liveService.monthlyPriceUsd) || preset.monthlyFee) : (Number(liveService.monthlyPrice) || preset.monthlyFee))
+      : preset.monthlyFee;
+    const resolvedSetup = presetKey === 'ecommerce-tiendanube' && liveService
+      ? (isUsd ? (Number(liveService.setupPriceUsd) || 0) : (Number(liveService.setupPrice) || 0))
+      : (preset.setupFee || 0);
+
     contractState.projectUrl = preset.projectUrl;
-    contractState.monthlyFee = preset.monthlyFee;
+    contractState.serviceKind = preset.serviceKind || (presetKey === 'ecommerce-tiendanube' ? 'tiendanube' : 'web');
+    contractState.setupFee = resolvedSetup;
+    contractState.monthlyFee = resolvedMonthly;
     contractState.currency = preset.currency;
     contractState.payDay = preset.payDay;
     contractState.priceNoticeDays = preset.priceNoticeDays;
@@ -906,7 +1091,8 @@ function setupEventListeners() {
     };
 
     setVal('input-project-url', preset.projectUrl);
-    setVal('input-monthly-fee', preset.monthlyFee);
+    setVal('input-setup-fee', resolvedSetup);
+    setVal('input-monthly-fee', resolvedMonthly);
     setVal('select-contract-currency', preset.currency);
     setVal('input-pay-day', preset.payDay);
     setVal('input-price-notice-days', preset.priceNoticeDays);
@@ -1292,6 +1478,32 @@ function showToast(message, type = 'info') {
     toast.style.transform = 'translateY(10px)';
     setTimeout(() => toast.remove(), 300);
   }, 3200);
+}
+
+function renderContractQuickPricePresets() {
+  const setupEl = document.getElementById('contract-setup-presets');
+  const monthlyEl = document.getElementById('contract-monthly-presets');
+  const isUsd = (contractState.currency === 'USD $');
+  const fmt = (v) => window.ServiciosData?.formatShortPrice ? window.ServiciosData.formatShortPrice(v, isUsd) : `$${v}`;
+
+  if (setupEl) {
+    const opts = isUsd ? [0, 80, 100, 130, 160] : [0, 80000, 100000, 130000, 150000];
+    const current = Number(contractState.setupFee) || 0;
+    setupEl.innerHTML = opts.map(v => {
+      const active = current === v;
+      const label = v === 0 ? 'Sin setup' : fmt(v);
+      return `<button type="button" data-contract-preset-target="setup" data-contract-preset-val="${v}" class="quick-chip-btn px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded border ${active ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-600 border-slate-200 hover:border-indigo-300 hover:text-indigo-700'}">${label}</button>`;
+    }).join('');
+  }
+
+  if (monthlyEl) {
+    const opts = isUsd ? [20, 25, 30, 40, 50] : [30000, 40000, 50000, 60000, 80000];
+    const current = Number(contractState.monthlyFee) || 0;
+    monthlyEl.innerHTML = opts.map(v => {
+      const active = current === v;
+      return `<button type="button" data-contract-preset-target="monthly" data-contract-preset-val="${v}" class="quick-chip-btn px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded border ${active ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-600 border-slate-200 hover:border-indigo-300 hover:text-indigo-700'}">${fmt(v)}</button>`;
+    }).join('');
+  }
 }
 
 // Helper: Escape HTML

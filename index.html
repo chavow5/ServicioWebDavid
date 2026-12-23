@@ -167,24 +167,107 @@
       <!-- ========================================== -->
       <!-- LEFT PANEL: EDITOR FORM (Inputs & Config) -->
       <!-- ========================================== -->
-      <section id="panel-editor" class="w-full min-w-0 lg:col-span-5 space-y-5 no-print pb-24 lg:pb-0">
+      <section id="panel-editor" class="w-full min-w-0 lg:col-span-5 space-y-4 no-print pb-24 lg:pb-0">
         
-        <!-- Accordion 1: Mis Datos / Emisor -->
-        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden transition">
-          <div class="p-4 bg-slate-50/80 border-b border-slate-200 flex items-center justify-between cursor-pointer select-none" id="toggle-issuer-section">
-            <div class="flex items-center gap-2">
-              <span class="w-7 h-7 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center font-bold text-xs">1</span>
-              <div>
-                <h3 class="text-sm font-bold text-slate-800">Mis Datos Comerciales (Emisor)</h3>
-                <p class="text-xs text-slate-500">Logo, nombre, teléfono y contacto</p>
+        <!-- Armado Express: 1 pantalla para cargar servicio, precios y saltar a Contrato/Recibo -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Armado Express</h2>
+              <p class="text-xs text-slate-500">Elegí el servicio y ajustá precios al toque (soporta 130k, 40k)</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="btn-send-to-contract" class="quick-chip-btn px-2.5 py-1 text-[11px] font-semibold rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100" title="Abrir este cliente y precios directo en Contrato">
+                Contrato →
+              </button>
+              <button type="button" id="btn-send-to-receipt" class="quick-chip-btn px-2.5 py-1 text-[11px] font-semibold rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100" title="Abrir este cliente y precios directo en Recibo">
+                Recibo →
+              </button>
+            </div>
+          </div>
+
+          <div class="p-4 space-y-3.5">
+            <!-- Modalidad Selector -->
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] font-semibold text-slate-500 mr-0.5">Modalidad:</span>
+              <button type="button" id="btn-mode-monthly" class="btn-quote-mode quick-chip-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-600 text-white" data-mode="monthly">Config + Mensual</button>
+              <button type="button" id="btn-mode-monthly-only" class="btn-quote-mode quick-chip-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 text-slate-700 hover:bg-slate-200" data-mode="monthly-only">Solo Mensual</button>
+              <button type="button" id="btn-mode-setup-only" class="btn-quote-mode quick-chip-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 text-slate-700 hover:bg-slate-200" data-mode="setup-only">Solo Config</button>
+              <button type="button" id="btn-mode-full" class="btn-quote-mode quick-chip-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 text-slate-700 hover:bg-slate-200" data-mode="full">Pago Único</button>
+            </div>
+
+            <!-- Dynamic Service Quick Chips (live prices from ServiciosData) -->
+            <div id="express-service-chips" class="flex flex-wrap items-center gap-1.5 text-[11px]">
+              <button type="button" class="btn-load-service-pack quick-chip-btn px-2.5 py-1.5 bg-white hover:bg-sky-50 text-slate-700 hover:text-sky-700 rounded-lg border border-slate-200 hover:border-sky-300 font-medium transition flex items-center gap-1.5" data-service="ecommerce-tiendanube">
+                <span>Tienda Nube</span>
+              </button>
+              <button type="button" class="btn-load-service-pack quick-chip-btn px-2.5 py-1.5 bg-white hover:bg-sky-50 text-slate-700 hover:text-sky-700 rounded-lg border border-slate-200 hover:border-sky-300 font-medium transition flex items-center gap-1.5" data-service="landing-page">
+                <span>Landing Page</span>
+              </button>
+              <button type="button" class="btn-load-service-pack quick-chip-btn px-2.5 py-1.5 bg-white hover:bg-sky-50 text-slate-700 hover:text-sky-700 rounded-lg border border-slate-200 hover:border-sky-300 font-medium transition flex items-center gap-1.5" data-service="catalogo-digital">
+                <span>Catálogo Digital</span>
+              </button>
+              <button type="button" class="btn-load-service-pack quick-chip-btn px-2.5 py-1.5 bg-white hover:bg-sky-50 text-slate-700 hover:text-sky-700 rounded-lg border border-slate-200 hover:border-sky-300 font-medium transition flex items-center gap-1.5" data-service="ecommerce-whatsapp">
+                <span>E-commerce WhatsApp</span>
+              </button>
+              <button type="button" class="btn-load-service-pack quick-chip-btn px-2.5 py-1.5 bg-white hover:bg-sky-50 text-slate-700 hover:text-sky-700 rounded-lg border border-slate-200 hover:border-sky-300 font-medium transition flex items-center gap-1.5" data-service="software-personalizado">
+                <span>Software a Medida</span>
+              </button>
+              <button type="button" class="btn-load-service-pack quick-chip-btn px-2.5 py-1.5 bg-white hover:bg-sky-50 text-slate-700 hover:text-sky-700 rounded-lg border border-slate-200 hover:border-sky-300 font-medium transition flex items-center gap-1.5" data-service="excel-formulas">
+                <span>Excel Fórmulas</span>
+              </button>
+              <button type="button" class="btn-load-service-pack quick-chip-btn px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 rounded-lg border border-emerald-300 font-semibold transition flex items-center gap-1.5" data-service="hosting-ssl">
+                <span>Hosting + SSL</span>
+              </button>
+            </div>
+
+            <!-- Ajuste Directo de Precios (Config / Setup + Mantención Mensual) -->
+            <div class="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <label for="express-setup-price" class="text-[11px] font-semibold text-slate-700">Configuración / Subida</label>
+                  <span id="express-setup-curr" class="text-[10px] font-mono font-semibold text-slate-500">$</span>
+                </div>
+                <div class="flex items-center gap-1">
+                  <button type="button" data-express-step="setup" data-delta="-10000" data-delta-usd="-10" class="quick-chip-btn px-2 py-1.5 text-[11px] font-mono font-bold rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700" title="Restar">−</button>
+                  <input type="text" inputmode="decimal" id="express-setup-price" class="quick-price-input flex-1 min-w-0 text-sm px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 font-mono font-bold text-right text-slate-900" placeholder="130000 o 130k">
+                  <button type="button" data-express-step="setup" data-delta="10000" data-delta-usd="10" class="quick-chip-btn px-2 py-1.5 text-[11px] font-mono font-bold rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700" title="Sumar">+</button>
+                </div>
+                <div id="express-setup-presets" class="flex flex-wrap gap-1"></div>
+              </div>
+
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <label for="express-monthly-price" class="text-[11px] font-semibold text-slate-700">Mantención / Mes</label>
+                  <span id="express-monthly-curr" class="text-[10px] font-mono font-semibold text-sky-700">$/mes</span>
+                </div>
+                <div class="flex items-center gap-1">
+                  <button type="button" data-express-step="monthly" data-delta="-5000" data-delta-usd="-5" class="quick-chip-btn px-2 py-1.5 text-[11px] font-mono font-bold rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700" title="Restar">−</button>
+                  <input type="text" inputmode="decimal" id="express-monthly-price" class="quick-price-input flex-1 min-w-0 text-sm px-2.5 py-1.5 border border-sky-300 bg-sky-50/30 rounded-lg focus:ring-2 focus:ring-sky-500 font-mono font-bold text-right text-slate-900" placeholder="40000 o 40k">
+                  <button type="button" data-express-step="monthly" data-delta="5000" data-delta-usd="5" class="quick-chip-btn px-2 py-1.5 text-[11px] font-mono font-bold rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700" title="Sumar">+</button>
+                </div>
+                <div id="express-monthly-presets" class="flex flex-wrap gap-1"></div>
               </div>
             </div>
-            <button type="button" class="text-slate-400 hover:text-slate-600 p-1">
+          </div>
+        </div>
+
+        <!-- Accordion 1: Mis Datos / Emisor (Plegado por defecto para llegar directo al cliente) -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden transition">
+          <div class="px-4 py-3 bg-slate-50/80 border-b border-slate-200 flex items-center justify-between cursor-pointer select-none" id="toggle-issuer-section">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-6 h-6 rounded-md bg-sky-100 text-sky-700 flex items-center justify-center font-bold text-xs flex-shrink-0">1</span>
+              <div class="min-w-0">
+                <h3 class="text-xs font-bold text-slate-800 truncate">Mis Datos Comerciales (Emisor)</h3>
+                <p class="text-[11px] text-slate-500 truncate">CHAVO • Guardado — clic para editar</p>
+              </div>
+            </div>
+            <button type="button" class="text-slate-400 hover:text-slate-600 p-1" aria-label="Desplegar datos del emisor">
               <svg id="issuer-arrow" class="w-4 h-4 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
             </button>
           </div>
 
-          <div id="issuer-content" class="p-4 space-y-4">
+          <div id="issuer-content" class="p-4 space-y-4 hidden">
             <!-- Logo Uploader & Options -->
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1.5">Logo del Negocio / Marca</label>
@@ -340,66 +423,26 @@
             </button>
           </div>
 
-          <!-- Quick Templates for David -->
-          <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1">
-                <span>⚡ Cargar Servicio Oficial:</span>
-              </span>
-              <a href="servicios.html" class="text-[11px] text-sky-600 hover:text-sky-700 font-semibold hover:underline flex items-center gap-0.5">
-                <span>Ver catálogo</span>
-                <span>→</span>
-              </a>
-            </div>
-
-            <!-- Modalidad Selector -->
-            <div class="flex flex-wrap items-center gap-1 text-[11px]">
-              <span class="text-slate-500 font-medium mr-1">Modalidad:</span>
-              <button type="button" id="btn-mode-monthly" class="btn-quote-mode px-2 py-0.5 rounded text-[10px] font-bold bg-sky-600 text-white shadow-xs" data-mode="monthly">⭐ Subida + Abono Mensual</button>
-              <button type="button" id="btn-mode-monthly-only" class="btn-quote-mode px-2 py-0.5 rounded text-[10px] font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-100" data-mode="monthly-only">🔄 Solo Abono</button>
-              <button type="button" id="btn-mode-setup-only" class="btn-quote-mode px-2 py-0.5 rounded text-[10px] font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-100" data-mode="setup-only">🚀 Solo Subida</button>
-              <button type="button" id="btn-mode-full" class="btn-quote-mode px-2 py-0.5 rounded text-[10px] font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-100" data-mode="full">📦 Proyecto Completo</button>
-            </div>
-
-            <!-- Service Quick Chips -->
-            <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-[11px]">
-              <button type="button" class="btn-load-service-pack px-2 py-1 bg-white hover:bg-sky-50 text-slate-700 hover:text-sky-700 rounded-lg border border-slate-200 hover:border-sky-300 font-medium whitespace-nowrap transition flex items-center gap-1" data-service="landing-page">
-                <span>🚀</span> Landing Page
-              </button>
-              <button type="button" class="btn-load-service-pack px-2 py-1 bg-white hover:bg-sky-50 text-slate-700 hover:text-sky-700 rounded-lg border border-slate-200 hover:border-sky-300 font-medium whitespace-nowrap transition flex items-center gap-1" data-service="catalogo-digital">
-                <span>📖</span> Catálogo Digital
-              </button>
-              <button type="button" class="btn-load-service-pack px-2 py-1 bg-white hover:bg-sky-50 text-slate-700 hover:text-sky-700 rounded-lg border border-slate-200 hover:border-sky-300 font-medium whitespace-nowrap transition flex items-center gap-1" data-service="ecommerce-whatsapp">
-                <span>🛒</span> E-commerce WhatsApp
-              </button>
-              <button type="button" class="btn-load-service-pack px-2 py-1 bg-white hover:bg-sky-50 text-slate-700 hover:text-sky-700 rounded-lg border border-slate-200 hover:border-sky-300 font-medium whitespace-nowrap transition flex items-center gap-1" data-service="ecommerce-tiendanube">
-                <span>☁️</span> Tienda Nube
-              </button>
-              <button type="button" class="btn-load-service-pack px-2 py-1 bg-white hover:bg-sky-50 text-slate-700 hover:text-sky-700 rounded-lg border border-slate-200 hover:border-sky-300 font-medium whitespace-nowrap transition flex items-center gap-1" data-service="software-personalizado">
-                <span>💻</span> Software a Medida
-              </button>
-              <button type="button" class="btn-load-service-pack px-2 py-1 bg-white hover:bg-sky-50 text-slate-700 hover:text-sky-700 rounded-lg border border-slate-200 hover:border-sky-300 font-medium whitespace-nowrap transition flex items-center gap-1" data-service="excel-formulas">
-                <span>📊</span> Excel con Fórmulas ($40k)
-              </button>
-              <button type="button" class="btn-load-service-pack px-2 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 rounded-lg border border-emerald-300 font-bold whitespace-nowrap transition flex items-center gap-1" data-service="hosting-ssl">
-                <span>🔒</span> Hosting + SSL (20 USD)
-              </button>
-            </div>
-          </div>
-
-          <!-- Base Technical Deliverables (Click to APPEND without erasing existing items) -->
-          <div class="bg-amber-50/60 p-2.5 rounded-xl border border-amber-200/80 space-y-2">
+          <!-- Quick Blocks (Click to APPEND without erasing existing items) -->
+          <div class="pt-1 pb-2 border-b border-slate-100 space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-[11px] font-bold text-amber-900 uppercase tracking-wider flex items-center gap-1">
-                <span>🧱 Base de Desarrollo</span>
-                <span class="font-normal normal-case text-amber-700">(clic para sumar sin borrar)</span>
-              </span>
-              <button type="button" id="btn-edit-base-items" class="text-[11px] text-amber-800 hover:text-amber-950 font-bold bg-white/80 hover:bg-white px-2 py-0.5 rounded-md border border-amber-300/80 transition">
-                ✏️ Editar precios base
-              </button>
+              <div class="inline-flex rounded-lg bg-slate-100 p-0.5 gap-0.5 text-[11px]">
+                <button type="button" id="btn-tab-blocks-tn" data-blocks-tab="tiendanube" class="quick-chip-btn px-2.5 py-1 rounded-md font-bold bg-white text-sky-700 shadow-xs">
+                  Bloques Tienda Nube
+                </button>
+                <button type="button" id="btn-tab-blocks-web" data-blocks-tab="web" class="quick-chip-btn px-2.5 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900">
+                  Base Web a Medida
+                </button>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" id="btn-edit-base-items" class="text-[11px] text-amber-800 hover:text-amber-950 font-semibold hover:underline">
+                  Editar base
+                </button>
+                <a href="servicios.html" class="text-[11px] text-sky-600 hover:text-sky-700 font-semibold hover:underline">Catálogo →</a>
+              </div>
             </div>
             <div id="base-items-chips" class="flex flex-wrap items-center gap-1.5 text-[11px]">
-              <!-- Dynamically rendered from ServiciosData.getBaseItems() -->
+              <!-- Dynamically rendered from ServiciosData -->
             </div>
           </div>
 

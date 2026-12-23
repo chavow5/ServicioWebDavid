@@ -132,7 +132,57 @@ const RECEIPT_PRESETS = {
     applyDiscount: false,
     discountVal: 0
   },
+  'tiendanube-setup': {
+    serviceId: 'ecommerce-tiendanube',
+    priceField: 'setupPrice',
+    concept: 'Configuración y Puesta en Marcha: Ecommerce Tienda Nube',
+    conceptSub: 'Diseño visual, medios de pago, envíos, carga inicial de catálogo y dominio propio.',
+    period: 'Pago Único Inicial',
+    monthsCount: 1,
+    monthlyAmount: 130000,
+    currency: '$',
+    applyDiscount: false,
+    discountVal: 0
+  },
+  'ecommerce-tiendanube': {
+    serviceId: 'ecommerce-tiendanube',
+    priceField: 'monthlyPrice',
+    concept: 'Mantención Mensual: Ecommerce Tienda Nube',
+    conceptSub: 'Soporte técnico, actualización de banners, promos y ajustes operativos. Plan Tienda Nube aparte.',
+    period: 'Mes en curso',
+    monthsCount: 1,
+    monthlyAmount: 40000,
+    currency: '$',
+    applyDiscount: false,
+    discountVal: 0
+  },
+  'catalogo-digital': {
+    serviceId: 'catalogo-digital',
+    priceField: 'monthlyPrice',
+    concept: 'Abono Mensual: Catálogo Digital Interactivo',
+    conceptSub: 'Hosting cloud, certificado SSL, actualizaciones y soporte técnico.',
+    period: 'Mes en curso',
+    monthsCount: 1,
+    monthlyAmount: 45000,
+    currency: '$',
+    applyDiscount: false,
+    discountVal: 0
+  },
+  'ecommerce-whatsapp': {
+    serviceId: 'ecommerce-whatsapp',
+    priceField: 'monthlyPrice',
+    concept: 'Abono Mensual: Ecommerce con Pedidos por WhatsApp',
+    conceptSub: 'Hosting cloud, certificado SSL, mantenimiento y soporte técnico.',
+    period: 'Mes en curso',
+    monthsCount: 1,
+    monthlyAmount: 50000,
+    currency: '$',
+    applyDiscount: false,
+    discountVal: 0
+  },
   'landing-page': {
+    serviceId: 'landing-page',
+    priceField: 'monthlyPrice',
     concept: 'Abono Mensual: Landing Page Comercial',
     conceptSub: 'Hosting cloud, certificado SSL y soporte técnico continuo.',
     period: 'Mes en curso',
@@ -143,6 +193,8 @@ const RECEIPT_PRESETS = {
     discountVal: 0
   },
   'software-personalizado': {
+    serviceId: 'software-personalizado',
+    priceField: 'monthlyPrice',
     concept: 'Abono Mensual: Software Personalizado / Aplicación Web',
     conceptSub: 'Infraestructura cloud, base de datos y soporte técnico prioritario.',
     period: 'Mes en curso',
@@ -153,6 +205,8 @@ const RECEIPT_PRESETS = {
     discountVal: 0
   },
   'excel-formulas': {
+    serviceId: 'excel-formulas',
+    priceField: 'setupPrice',
     concept: 'Planilla Excel Personalizada con Fórmulas',
     conceptSub: 'Diseño a medida, automatización de fórmulas y cálculos, entrega de archivo digital listo para usar.',
     period: 'Pago Único',
@@ -208,10 +262,79 @@ document.addEventListener('DOMContentLoaded', () => {
   loadSavedReceipt();
   setupEventListeners();
 
-  // URL param preloading from servicios.html
+  // URL param preloading from servicios.html or Presupuestos Express handoff (con respaldo sessionStorage)
   const urlParams = new URLSearchParams(window.location.search);
-  const sParam = urlParams.get('service');
-  if (sParam && RECEIPT_PRESETS[sParam]) {
+  let handoff = null;
+  try {
+    const rawHandoff = sessionStorage.getItem('david_express_handoff_v1');
+    if (rawHandoff) {
+      const parsed = JSON.parse(rawHandoff);
+      if (parsed && parsed.target === 'recibo.html' && (Date.now() - (parsed.ts || 0)) < 30000) {
+        handoff = parsed;
+      }
+      sessionStorage.removeItem('david_express_handoff_v1');
+    }
+  } catch (e) {}
+
+  const sParam = urlParams.get('service') || handoff?.service || '';
+  const setupParam = urlParams.get('setup') ?? (handoff?.setup !== undefined && handoff?.setup !== '' ? String(handoff.setup) : null);
+  const monthlyParam = urlParams.get('monthly') ?? (handoff?.monthly !== undefined && handoff?.monthly !== '' ? String(handoff.monthly) : null);
+  const currParam = urlParams.get('currency') || handoff?.currency || '';
+  const clientParam = urlParams.get('client') || handoff?.client || '';
+
+  if (currParam && ['$', 'USD $', '€'].includes(currParam)) {
+    receiptState.currency = currParam;
+    const selCurr = document.getElementById('select-receipt-currency');
+    if (selCurr) selCurr.value = currParam;
+  }
+
+  if (clientParam && clientParam.trim()) {
+    receiptState.client = { ...(receiptState.client || {}), name: clientParam.trim() };
+    const elClient = document.getElementById('input-client-name');
+    if (elClient) elClient.value = clientParam.trim();
+  }
+
+  const hasCustomHandoffAmounts = (setupParam !== null && setupParam !== '') || (monthlyParam !== null && monthlyParam !== '');
+  if (hasCustomHandoffAmounts) {
+    const isTN = sParam === 'ecommerce-tiendanube';
+    const srv = sParam && window.ServiciosData?.getById ? window.ServiciosData.getById(sParam) : null;
+    const setupAmt = Math.max(0, Number(setupParam) || 0);
+    const monthlyAmt = Math.max(0, Number(monthlyParam) || 0);
+    const items = [];
+    const now = Date.now();
+    if (setupAmt > 0) {
+      items.push({
+        id: now,
+        concept: isTN
+          ? 'Configuración y Puesta en Marcha: Ecommerce Tienda Nube'
+          : `Subida de Proyecto${srv ? ': ' + srv.name : ''}`,
+        conceptSub: isTN
+          ? 'Diseño visual, medios de pago, envíos, carga inicial y dominio propio.'
+          : (srv?.shortDesc || 'Diseño, configuración y puesta en marcha inicial.'),
+        period: 'Pago Único Inicial',
+        quantity: 1,
+        unitPrice: setupAmt
+      });
+    }
+    if (monthlyAmt > 0) {
+      items.push({
+        id: now + 1,
+        concept: isTN
+          ? 'Mantención Mensual: Ecommerce Tienda Nube'
+          : `Abono Mensual${srv ? ': ' + srv.name : ' de Mantenimiento Web'}`,
+        conceptSub: isTN
+          ? 'Soporte técnico, actualización de banners, promos y ajustes. Plan Tienda Nube aparte.'
+          : (srv?.hostingText || 'Hosting cloud, certificado SSL y soporte técnico.'),
+        period: 'Mes en curso',
+        quantity: 1,
+        unitPrice: monthlyAmt
+      });
+    }
+    if (items.length > 0) {
+      receiptState.items = items;
+      renderReceiptItemsEditor();
+    }
+  } else if (sParam && RECEIPT_PRESETS[sParam]) {
     applyReceiptPreset(sParam);
   }
   const statusParam = (urlParams.get('status') || '').toLowerCase();
@@ -607,6 +730,14 @@ function renderReceiptItemsEditor() {
     ];
   }
 
+  const isUsd = (receiptState.currency === 'USD $');
+  const stepSmall = isUsd ? 5 : 5000;
+  const stepBig = isUsd ? 10 : 10000;
+  const labelSmall = isUsd ? '5' : '5k';
+  const labelBig = isUsd ? '10' : '10k';
+  const quickVals = isUsd ? [20, 30, 50, 100] : [30000, 40000, 50000, 100000, 130000];
+  const fmtChip = (v) => window.ServiciosData?.formatShortPrice ? window.ServiciosData.formatShortPrice(v, isUsd) : `$${v}`;
+
   container.innerHTML = receiptState.items.map((item, index) => {
     const isOnlyOne = receiptState.items.length === 1;
     const itemSubtotal = (Math.max(1, parseFloat(item.quantity) || 1)) * (Number(item.unitPrice) || 0);
@@ -629,32 +760,46 @@ function renderReceiptItemsEditor() {
 
         <div>
           <label class="block text-[11px] font-medium text-slate-600 mb-0.5">Descripción / Concepto Principal</label>
-          <input type="text" class="item-input-concept w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 font-semibold text-slate-800" data-item-id="${item.id}" value="${escapeHtmlAttr(item.concept || '')}" placeholder="Ej. Abono Mensual / Subida de Proyecto">
+          <input type="text" class="item-input-concept w-full text-xs px-2.5 py-1.5 border border-slate-300 bg-white rounded-lg focus:ring-2 focus:ring-emerald-500 font-semibold text-slate-800" data-item-id="${item.id}" value="${escapeHtmlAttr(item.concept || '')}" placeholder="Ej. Abono Mensual / Subida de Proyecto">
         </div>
 
         <div>
           <label class="block text-[11px] font-medium text-slate-600 mb-0.5">Detalle / Subtítulo (Opcional)</label>
-          <input type="text" class="item-input-concept-sub w-full text-xs px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 text-slate-600" data-item-id="${item.id}" value="${escapeHtmlAttr(item.conceptSub || '')}" placeholder="Ej. Incluye hosting cloud, SSL, soporte técnico...">
+          <input type="text" class="item-input-concept-sub w-full text-xs px-2.5 py-1.5 border border-slate-300 bg-white rounded-lg focus:ring-2 focus:ring-emerald-500 text-slate-600" data-item-id="${item.id}" value="${escapeHtmlAttr(item.conceptSub || '')}" placeholder="Ej. Incluye soporte técnico, banners y actualizaciones...">
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-0.5">
           <div>
             <label class="block text-[11px] font-medium text-slate-600 mb-0.5">Período / Detalle</label>
-            <input type="text" class="item-input-period w-full text-xs px-2 py-1.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500" data-item-id="${item.id}" value="${escapeHtmlAttr(item.period || '')}" placeholder="Ej. Octubre 2026">
+            <input type="text" class="item-input-period w-full text-xs px-2 py-1.5 border border-slate-300 bg-white rounded-lg focus:ring-2 focus:ring-emerald-500" data-item-id="${item.id}" value="${escapeHtmlAttr(item.period || '')}" placeholder="Ej. Diciembre 2026">
           </div>
           <div>
             <label class="block text-[11px] font-medium text-slate-600 mb-0.5">Cantidad</label>
-            <input type="number" min="1" step="1" class="item-input-qty w-full text-xs px-2 py-1.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 font-mono font-bold" data-item-id="${item.id}" value="${item.quantity || 1}">
+            <input type="number" min="1" step="1" class="item-input-qty w-full text-xs px-2 py-1.5 border border-slate-300 bg-white rounded-lg focus:ring-2 focus:ring-emerald-500 font-mono font-bold text-center" data-item-id="${item.id}" value="${item.quantity || 1}">
           </div>
           <div>
-            <label class="block text-[11px] font-medium text-slate-600 mb-0.5">Monto Unitario (${receiptState.currency || '$'})</label>
-            <input type="number" min="0" step="any" class="item-input-price w-full text-xs px-2 py-1.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 font-mono font-bold" data-item-id="${item.id}" value="${item.unitPrice || 0}">
+            <label class="block text-[11px] font-medium text-slate-600 mb-0.5">Monto (${receiptState.currency || '$'}) <span class="text-slate-400 font-normal">ej. 40k</span></label>
+            <input type="text" inputmode="decimal" class="item-input-price quick-price-input w-full text-xs px-2 py-1.5 border border-slate-300 bg-white rounded-lg focus:ring-2 focus:ring-emerald-500 font-mono font-bold text-right" data-item-id="${item.id}" value="${Number(item.unitPrice) || 0}">
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-1.5">
+          <div class="flex flex-wrap items-center gap-1">
+            ${quickVals.map(v => `
+              <button type="button" class="btn-receipt-price-set quick-chip-btn px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded border ${(Number(item.unitPrice) || 0) === v ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-600 border-slate-200 hover:border-emerald-300 hover:text-emerald-700'}" data-item-id="${item.id}" data-val="${v}">${fmtChip(v)}</button>
+            `).join('')}
+          </div>
+          <div class="flex items-center gap-1">
+            <button type="button" class="btn-receipt-price-step quick-chip-btn px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded border border-slate-200 bg-white hover:bg-rose-50 hover:text-rose-700 text-slate-600" data-item-id="${item.id}" data-delta="${-stepBig}">-${labelBig}</button>
+            <button type="button" class="btn-receipt-price-step quick-chip-btn px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded border border-slate-200 bg-white hover:bg-rose-50 hover:text-rose-700 text-slate-600" data-item-id="${item.id}" data-delta="${-stepSmall}">-${labelSmall}</button>
+            <button type="button" class="btn-receipt-price-step quick-chip-btn px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded border border-slate-200 bg-white hover:bg-emerald-50 hover:text-emerald-700 text-slate-700" data-item-id="${item.id}" data-delta="${stepSmall}">+${labelSmall}</button>
+            <button type="button" class="btn-receipt-price-step quick-chip-btn px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded border border-slate-200 bg-white hover:bg-emerald-50 hover:text-emerald-700 text-slate-700" data-item-id="${item.id}" data-delta="${stepBig}">+${labelBig}</button>
           </div>
         </div>
 
         <div class="flex justify-between items-center pt-1 text-[11px] text-slate-500 border-t border-slate-200">
           <span>Subtotal de este ítem:</span>
-          <span class="font-mono font-bold text-slate-800">${formatCurrency(itemSubtotal, receiptState.currency || '$')}</span>
+          <span class="item-subtotal-display font-mono font-bold text-slate-800">${formatCurrency(itemSubtotal, receiptState.currency || '$')}</span>
         </div>
       </div>
     `;
@@ -705,37 +850,78 @@ function attachReceiptItemsListeners() {
 
   // Quantities
   container.querySelectorAll('.item-input-qty').forEach(input => {
+    input.addEventListener('focus', () => input.select());
     input.addEventListener('input', (e) => {
       const id = e.target.dataset.itemId;
       const item = receiptState.items.find(it => String(it.id) === String(id));
       if (item) {
         item.quantity = Math.max(1, parseFloat(e.target.value) || 1);
         renderReceipt();
-        // Update subtotal display within the card without re-rendering everything
         const card = container.querySelector(`.item-editor-card[data-item-id="${id}"]`);
         if (card) {
-          const subEl = card.querySelector('.font-mono.font-bold.text-slate-800');
+          const subEl = card.querySelector('.item-subtotal-display');
           if (subEl) subEl.textContent = formatCurrency((item.quantity * (Number(item.unitPrice) || 0)), receiptState.currency || '$');
         }
       }
     });
   });
 
-  // Unit Prices
+  // Unit Prices (supports "40k" shorthand + auto-select)
   container.querySelectorAll('.item-input-price').forEach(input => {
-    input.addEventListener('input', (e) => {
-      const id = e.target.dataset.itemId;
+    input.addEventListener('focus', () => input.select());
+    const syncPrice = (normalize) => {
+      const id = input.dataset.itemId;
       const item = receiptState.items.find(it => String(it.id) === String(id));
-      if (item) {
-        item.unitPrice = Number(e.target.value) || 0;
-        renderReceipt();
-        // Update subtotal display within the card without re-rendering everything
-        const card = container.querySelector(`.item-editor-card[data-item-id="${id}"]`);
-        if (card) {
-          const subEl = card.querySelector('.font-mono.font-bold.text-slate-800');
-          if (subEl) subEl.textContent = formatCurrency(((Math.max(1, parseFloat(item.quantity) || 1)) * item.unitPrice), receiptState.currency || '$');
-        }
+      if (!item) return;
+      const raw = input.value.trim();
+      const parsed = window.ServiciosData?.parseQuickPrice
+        ? window.ServiciosData.parseQuickPrice(raw)
+        : (Number(raw) || 0);
+      item.unitPrice = parsed;
+      if (normalize || /^\d+([.,]\d+)?k$/i.test(raw)) {
+        input.value = String(parsed);
       }
+      renderReceipt();
+      const card = container.querySelector(`.item-editor-card[data-item-id="${id}"]`);
+      if (card) {
+        const subEl = card.querySelector('.item-subtotal-display');
+        if (subEl) subEl.textContent = formatCurrency(((Math.max(1, parseFloat(item.quantity) || 1)) * item.unitPrice), receiptState.currency || '$');
+      }
+    };
+    input.addEventListener('input', () => syncPrice(false));
+    input.addEventListener('blur', () => syncPrice(true));
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        syncPrice(true);
+        input.blur();
+      }
+    });
+  });
+
+  // Quick Price Steps (-10k, -5k, +5k, +10k)
+  container.querySelectorAll('.btn-receipt-price-step').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.itemId;
+      const delta = Number(btn.dataset.delta) || 0;
+      const item = receiptState.items.find(it => String(it.id) === String(id));
+      if (!item) return;
+      item.unitPrice = Math.max(0, (Number(item.unitPrice) || 0) + delta);
+      renderReceiptItemsEditor();
+      renderReceipt();
+    });
+  });
+
+  // Quick Price Preset Pills ($30k, $40k, etc.)
+  container.querySelectorAll('.btn-receipt-price-set').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.itemId;
+      const val = Number(btn.dataset.val) || 0;
+      const item = receiptState.items.find(it => String(it.id) === String(id));
+      if (!item) return;
+      item.unitPrice = val;
+      renderReceiptItemsEditor();
+      renderReceipt();
     });
   });
 
@@ -1460,13 +1646,23 @@ function setupEventListeners() {
       receiptState.items = [];
     }
 
+    const liveSrv = preset.serviceId && window.ServiciosData?.getById
+      ? window.ServiciosData.getById(preset.serviceId)
+      : null;
+    const isCurrUsd = (receiptState.currency === 'USD $') && presetKey !== 'hosting-ssl';
+    let resolvedAmount = preset.monthlyAmount || 0;
+    if (liveSrv && preset.priceField) {
+      const field = isCurrUsd ? `${preset.priceField}Usd` : preset.priceField;
+      if (Number(liveSrv[field]) > 0) resolvedAmount = Number(liveSrv[field]);
+    }
+
     const newItem = {
       id: Date.now(),
       concept: preset.concept,
       conceptSub: preset.conceptSub,
       period: preset.period,
       quantity: preset.monthsCount || 1,
-      unitPrice: preset.monthlyAmount || 0
+      unitPrice: resolvedAmount
     };
 
     // If there is only 1 item and its description is default or empty, replace it; otherwise append

@@ -19,6 +19,35 @@ body {
   width: 100%;
 }
 
+::selection {
+  background-color: #bae6fd;
+  color: #0c4a6e;
+}
+
+input,
+textarea,
+select {
+  caret-color: #0284c7;
+}
+
+.tabular-nums,
+input[type="number"],
+.quick-price-input,
+.item-price-input,
+.item-input-price,
+.item-subtotal {
+  font-variant-numeric: tabular-nums;
+}
+
+.quick-chip-btn {
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.quick-chip-btn:focus-visible {
+  outline: 2px solid #0284c7;
+  outline-offset: 1px;
+}
+
 main {
   min-width: 0;
   max-width: 100%;
